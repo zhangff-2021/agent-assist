@@ -167,9 +167,3 @@ py scripts/concurrent_sim.py --concurrency 10 --mode stress
 - **第二阶段**：SOP 状态机、实时质检、用户画像、工单联动（详见 design-v2-final.md §1.3）
 - **第三阶段**：端到端模型（qwen3-audio-realtime-plus）替代 ASR+LLM 分步方案
 
----
-
-## 7. 联系人
-
-- 项目 owner: zhouli
-- Mavis 知识库：见 `~/.minimax/memory/`
