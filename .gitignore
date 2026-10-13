@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg
+
+# 虚拟环境
+.venv/
+venv/
+env/
+.env
+.env.local
+.env.*.local
+
+# 项目特定
+.site-packages/
+.site-packages.bak*/
+.pytest_cache/
+*.log
+*.log.*
+logs/
+audio_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# 数据库
+*.db
+*.db.*
+*.sqlite
+*.sqlite3
+
+# 大文件
+*.wav
+!test-env/scenarios/.gitkeep
+
+# 本地迁移备份
+.migration/
+
+# 本地备份文件
+*.bak
+*.bak.*

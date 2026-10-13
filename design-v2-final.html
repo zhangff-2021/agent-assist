@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>坐席辅助系统技术设计文档 v2.0</title>
+<style>
+@page {
+    size: A4;
+    margin: 22mm 18mm 22mm 18mm;
+    @top-left {
+        content: "坐席辅助系统技术设计文档 v2.0";
+        font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        font-size: 9pt;
+        color: #666;
+    }
+    @top-right {
+        content: "正式版 · 2026-08-20";
+        font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        font-size: 9pt;
+        color: #666;
+    }
+    @bottom-center {
+        content: counter(page) " / " counter(pages);
+        font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        font-size: 9pt;
+        color: #888;
+    }
+}
+
+@page :first {
+    @top-left { content: ""; }
+    @top-right { content: ""; }
+    @bottom-center { content: ""; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 0;
+}
+
+.cover {
+    page-break-after: always;
+    padding: 80px 0 0 0;
+    text-align: center;
+}
+.cover h1 {
+    font-size: 32pt;
+    margin: 0 0 20px 0;
+    color: #0a3d62;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.cover .subtitle {
+    font-size: 14pt;
+    color: #555;
+    margin: 0 0 60px 0;
+}
+.cover .meta {
+    font-size: 11pt;
+    color: #777;
+    line-height: 2;
+    margin: 40px auto;
+    text-align: left;
+    display: inline-block;
+}
+.cover .footer-info {
+    margin-top: 120px;
+    font-size: 10pt;
+    color: #999;
+    border-top: 1px solid #ccc;
+    padding-top: 20px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: #0a3d62;
+    page-break-after: avoid;
+    line-height: 1.3;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+}
+h1 {
+    font-size: 22pt;
+    border-bottom: 3px double #0a3d62;
+    padding-bottom: 8px;
+    margin-top: 1.5em;
+    page-break-before: always;
+}
+h1:first-of-type, .cover + h1 { page-break-before: avoid; }
+h2 {
+    font-size: 16pt;
+    border-bottom: 1px solid #c8d6e5;
+    padding-bottom: 4px;
+}
+h3 { font-size: 13pt; color: #14517c; }
+h4 { font-size: 11.5pt; color: #2c3e50; }
+h5 { font-size: 10.5pt; color: #34495e; font-weight: 600; }
+h6 { font-size: 10pt; color: #7f8c8d; font-weight: 600; }
+
+p {
+    margin: 0.6em 0;
+    text-align: justify;
+    text-justify: inter-ideograph;
+}
+
+ul, ol {
+    margin: 0.5em 0;
+    padding-left: 1.6em;
+}
+li { margin: 0.25em 0; }
+
+code {
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 9.5pt;
+    background: #f4f6f8;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #c0392b;
+}
+
+pre {
+    background: #f8f9fa;
+    border: 1px solid #e1e4e8;
+    border-left: 4px solid #0a3d62;
+    padding: 12px 14px;
+    border-radius: 4px;
+    overflow-x: auto;
+    page-break-inside: avoid;
+    font-size: 9pt;
+    line-height: 1.5;
+}
+pre code {
+    background: transparent;
+    padding: 0;
+    color: #1a1a1a;
+    font-size: 9pt;
+}
+
+blockquote {
+    margin: 0.8em 0;
+    padding: 8px 16px;
+    background: #f9f9f9;
+    border-left: 4px solid #95a5a6;
+    color: #555;
+    font-style: italic;
+}
+blockquote p { margin: 0.3em 0; }
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    page-break-inside: avoid;
+    font-size: 9.5pt;
+}
+th, td {
+    border: 1px solid #c8d6e5;
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+th {
+    background: #0a3d62;
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+}
+tr:nth-child(even) td { background: #f8f9fb; }
+
+a {
+    color: #0a3d62;
+    text-decoration: none;
+    border-bottom: 1px dotted #0a3d62;
+}
+
+hr {
+    border: none;
+    border-top: 1px dashed #c8d6e5;
+    margin: 1.5em 0;
+}
+
+strong { color: #0a3d62; font-weight: 700; }
+em { color: #2c3e50; }
+
+.toc {
+    page-break-after: always;
+    padding: 0;
+}
+.toc h1 {
+    page-break-before: avoid;
+    border-bottom: 2px solid #0a3d62;
+    margin-bottom: 1em;
+}
+.toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.toc-list li {
+    margin: 0.4em 0;
+    line-height: 1.5;
+}
+.toc-list a {
+    color: #1a1a1a;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    text-decoration: none;
+}
+.toc-list a:hover { color: #0a3d62; }
+.toc-list .lvl-1 { font-weight: 600; font-size: 11pt; color: #0a3d62; margin-top: 0.5em; }
+.toc-list .lvl-2 { padding-left: 1.5em; font-size: 10pt; color: #34495e; }
+.toc-list .lvl-3 { padding-left: 3em; font-size: 9.5pt; color: #555; }
+.toc-list .page-num {
+    color: #999;
+    font-size: 9pt;
+    font-variant-numeric: tabular-nums;
+}
+.toc-list .dots {
+    flex: 1;
+    border-bottom: 1px dotted #ccc;
+    margin: 0 6px;
+    transform: translateY(-3px);
+}
+
+/* ASCII 线框图样式 */
+pre:has(code:contains("┌")) {
+    background: #fdfdfd;
+    font-size: 8.5pt;
+    line-height: 1.25;
+}
+</style>
+</head>
+<body>
+
+<div class="cover">
+    <h1>坐席辅助系统技术设计文档 v2.0</h1>
+    <p class="subtitle">AI 原生架构 · 第一阶段 MVP 落地方案</p>
+    <div class="meta">
+        <table style="width: 100%; border: none;">
+            <tr><td style="border: none; padding: 4px 12px; color: #555;">文档版本</td><td style="border: none; padding: 4px 12px;"><strong>v2.0 正式版</strong></td></tr>
+            <tr><td style="border: none; padding: 4px 12px; color: #555;">编制日期</td><td style="border: none; padding: 4px 12px;">2026-08-20</td></tr>
+            <tr><td style="border: none; padding: 4px 12px; color: #555;">配套 PRD</td><td style="border: none; padding: 4px 12px;">prd-v0.1.pdf</td></tr>
+            <tr><td style="border: none; padding: 4px 12px; color: #555;">技术栈</td><td style="border: none; padding: 4px 12px;">FastAPI + Vue 3 + PostgreSQL + FunASR + 阿里云百炼 + RabbitMQ</td></tr>
+            <tr><td style="border: none; padding: 4px 12px; color: #555;">开发模式</td><td style="border: none; padding: 4px 12px;">单人全栈 5 周冲刺</td></tr>
+        </table>
+    </div>
+    <div class="footer-info">
+        本文档为坐席辅助系统技术设计的正式版本<br>
+        未经授权不得外发
+    </div>
+</div>
+
+<div class="toc">
+<h1>目 录</h1>
+<ul class="toc-list">
+<li class="lvl-2"><a href="#1-项目概述"><span>1. 项目概述</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#11-项目背景"><span>1.1 项目背景</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#12-技术选型总览"><span>1.2 技术选型总览</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#13-分阶段规划"><span>1.3 分阶段规划</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#14-MVP-需求覆盖明细"><span>1.4 MVP 需求覆盖明细</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#2-系统架构"><span>2. 系统架构</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#21-架构全景图"><span>2.1 架构全景图</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#22-核心业务链路"><span>2.2 核心业务链路</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#23-架构演进路线"><span>2.3 架构演进路线</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#24-降级与可靠性设计"><span>2.4 降级与可靠性设计</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#3-数据模型设计"><span>3. 数据模型设计</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#31-数据库选型"><span>3.1 数据库选型</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#32-核心表结构"><span>3.2 核心表结构</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#33-字段说明"><span>3.3 字段说明</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#4-接口规范"><span>4. 接口规范</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#41-通信协议总览"><span>4.1 通信协议总览</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#42-WebSocket-实时消息协议后端--前端"><span>4.2 WebSocket 实时消息协议（后端 → 前端）</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#43-RESTful-API-接口"><span>4.3 RESTful API 接口</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#44-外部服务调用规范"><span>4.4 外部服务调用规范</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#5-页面与交互"><span>5. 页面与交互</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#51-页面-1坐席通话工作台主页面"><span>5.1 页面 1：坐席通话工作台（主页面）</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#52-页面-2通话摘要确认页"><span>5.2 页面 2：通话摘要确认页</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#53-页面-3历史通话记录P1本期规划"><span>5.3 页面 3：历史通话记录（P1，本期规划）</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#54-页面-4运营知识库管理页P1本期规划"><span>5.4 页面 4：运营知识库管理页（P1，本期规划）</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#6-非功能需求"><span>6. 非功能需求</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#7-测试项清单"><span>7. 测试项清单</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#71-模块测试单元"><span>7.1 模块测试（单元）</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#72-集成测试"><span>7.2 集成测试</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#73-业务测试"><span>7.3 业务测试</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#74-性能测试v21-分层指标"><span>7.4 性能测试（v2.1 分层指标）</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#8-开发时间表5-周单人全栈"><span>8. 开发时间表（5 周单人全栈）</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#9-风险与应对"><span>9. 风险与应对</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#10-待办Open-Question"><span>10. 待办（Open Question）</span><span class="dots"></span></a></li>
+<li class="lvl-2"><a href="#11-附录"><span>11. 附录</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#111-术语表"><span>11.1 术语表</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#112-环境准备清单"><span>11.2 环境准备清单</span><span class="dots"></span></a></li>
+<li class="lvl-3"><a href="#113-变更记录"><span>11.3 变更记录</span><span class="dots"></span></a></li>
+</ul></div>
+<h2 id="1-项目概述">1. 项目概述</h2>
+<h3 id="11-项目背景">1.1 项目背景</h3>
+<p>智能坐席辅助系统旨在为保险公司客服坐席提供 AI 驱动的实时辅助能力，包括实时语音转写、智能知识推荐、意图识别、话术推荐、通话摘要等功能。系统采用 <strong>AI 原生（AI-Native）</strong> 架构，以阿里云 FunASR 作为语音入口，以阿里云百炼平台作为 RAG 引擎和大模型服务，实现&quot;边听边懂、边懂边推&quot;的智能辅助体验。</p>
+<h3 id="12-技术选型总览">1.2 技术选型总览</h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>技术选型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语音识别(ASR)</td>
+<td>阿里云 FunASR</td>
+<td>双通道并行（坐席流 + 客户流），毫秒级延迟、含口语润色、方言支持</td>
+</tr>
+<tr>
+<td>大语言模型(LLM)</td>
+<td>阿里云百炼 - 通义千问</td>
+<td>意图识别、知识推荐生成、话术生成、摘要生成</td>
+</tr>
+<tr>
+<td>RAG 引擎</td>
+<td>阿里云百炼 - Knowledge Studio</td>
+<td>企业级知识库检索，支持 Agentic RAG</td>
+</tr>
+<tr>
+<td>任务队列</td>
+<td>RabbitMQ</td>
+<td>MVP 必选，承载 RAG 异步、摘要异步、审计预留</td>
+</tr>
+<tr>
+<td>后端框架</td>
+<td>FastAPI (Python)</td>
+<td>异步、WS、SSE 友好</td>
+</tr>
+<tr>
+<td>前端框架</td>
+<td>Vue 3 + Element Plus</td>
+<td>双栏布局（左转写 / 右知识+话术）</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>PostgreSQL</td>
+<td>业务数据 + JSONB 存储 AI 返回的复杂结构</td>
+</tr>
+<tr>
+<td>实时通信</td>
+<td>WebSocket</td>
+<td>后端→前端实时消息推送</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-分阶段规划">1.3 分阶段规划</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>时间</th>
+<th>核心目标</th>
+<th>需求覆盖率</th>
+<th>关键功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶段（MVP）</strong></td>
+<td><strong>5 周</strong></td>
+<td>跑通核心闭环</td>
+<td><strong>40%</strong></td>
+<td>实时双声道转写 / 智能知识推荐（含主动搜索）/ 基础意图识别 / 通话摘要 / 坐席面板</td>
+</tr>
+<tr>
+<td>第二阶段</td>
+<td>4-6 周</td>
+<td>业务融合</td>
+<td>70-80%</td>
+<td>SOP 流程导航 / 实时质检 / 用户画像 / 摘要增强 + 工单自动 / 配置后台</td>
+</tr>
+<tr>
+<td>第三阶段</td>
+<td>持续</td>
+<td>全面演进</td>
+<td>100%</td>
+<td>端到端模型 / 数据飞轮 / 全链路监控</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-MVP-需求覆盖明细">1.4 MVP 需求覆盖明细</h3>
+<table>
+<thead>
+<tr>
+<th>需求项</th>
+<th>状态</th>
+<th>实现方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实时双声道转写</td>
+<td>MVP</td>
+<td>FunASR 双 channel 并行</td>
+<td>坐席/客户分别上屏</td>
+</tr>
+<tr>
+<td>智能知识推荐</td>
+<td>MVP</td>
+<td>百炼 Agentic RAG</td>
+<td>边听边推 + 主动搜索</td>
+</tr>
+<tr>
+<td>基础意图识别</td>
+<td>MVP</td>
+<td>百炼 LLM 联合输出</td>
+<td>通话级 + 句级</td>
+</tr>
+<tr>
+<td>通话摘要（自动生成）</td>
+<td>MVP</td>
+<td>百炼 LLM 异步生成</td>
+<td>挂断后 ≤10s</td>
+</tr>
+<tr>
+<td>摘要确认页</td>
+<td>MVP</td>
+<td>Vue 页面 + PATCH 接口</td>
+<td>坐席编辑保存</td>
+</tr>
+<tr>
+<td>坐席主动搜索</td>
+<td>MVP</td>
+<td>百炼 RAG + REST 搜索接口</td>
+<td>兜底自动推荐</td>
+</tr>
+<tr>
+<td>业务融合 SOP</td>
+<td>二期</td>
+<td>状态机</td>
+<td>—</td>
+</tr>
+<tr>
+<td>实时质检</td>
+<td>二期</td>
+<td>AC 自动机</td>
+<td>等业务规则</td>
+</tr>
+<tr>
+<td>用户画像</td>
+<td>二期</td>
+<td>CRM 联动</td>
+<td>—</td>
+</tr>
+<tr>
+<td>工单联动</td>
+<td>二期</td>
+<td>工单系统对接</td>
+<td>—</td>
+</tr>
+<tr>
+<td>配置管理后台</td>
+<td>二期</td>
+<td>自建</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-系统架构">2. 系统架构</h2>
+<h3 id="21-架构全景图">2.1 架构全景图</h3>
+<p>坐席辅助系统采用 <strong>AI 原生（AI-Native）</strong> 现代化架构，划分为四个核心层级，数据从客户的麦克风一路流向坐席的屏幕：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>核心组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>语音与感知层</strong>（Voice &amp; Perception）</td>
+<td>阿里云 FunASR（双 client）</td>
+<td>系统的&quot;耳朵&quot;。双通道并行将坐席与客户的实时语音流转化为干净、结构化的文本流。支持流式输出（毫秒级延迟）、智能润色、方言与多语种。</td>
+</tr>
+<tr>
+<td><strong>智能大脑层</strong>（AI Brain &amp; Agentic RAG）</td>
+<td>阿里云百炼（Knowledge Studio + 通义千问）</td>
+<td>系统的&quot;大脑&quot;。负责理解、检索和生成。支持 Agentic RAG（主动式检索）、意图与检索联合建模、流式生成。</td>
+</tr>
+<tr>
+<td><strong>业务与辅助服务层</strong>（Business &amp; Assistant）</td>
+<td>FastAPI 后端 + RabbitMQ</td>
+<td>连接 AI 大脑与前端交互。承担会话管理、任务调度、用户画像、流程引擎等非 AI 业务逻辑。</td>
+</tr>
+<tr>
+<td><strong>坐席交互层</strong>（Agent Interaction）</td>
+<td>Vue 3 前端 + WebSocket</td>
+<td>系统的&quot;眼睛和手&quot;。通过 WebSocket 接收并渲染 ASR 文本、AI 推荐话术、摘要就绪等事件。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-核心业务链路">2.2 核心业务链路</h3>
+<p>以&quot;客户来电&quot;为例，一通电话的辅助流程如下：</p>
+<pre><code>1. 进线（话务平台推流）→ 后端建立 session，调 FunASR 双 channel
+2. 客户/坐席分别转写 → 流式上屏（带 role 标记，当前说话方高亮）
+3. 每 3 句或关键句触发 RAG → 入 rag.queue → 百炼 API → 知识卡片 + 话术
+   → 通过 WebSocket 推 AI_ASSIST_UPDATE 到前端
+4. （并行）坐席可在面板主动搜索 → POST /search → 立即返回
+5. 通话挂断 → 入 summary.queue → 百炼 LLM 生成摘要
+   → 推 SUMMARY_READY 事件，前端跳转摘要确认页
+6. 坐席编辑摘要 → PATCH /summary → 归档（is_final=true）
+</code></pre>
+<p><strong>v2.1 补充 — 分层渲染设计（满足坐席 1-2s 体感延迟）</strong>：</p>
+<p>坐席实时场景下&quot;完整生成话术&quot;通常 3-5s，对坐席体验无意义。设计上把 RAG 输出拆成 <strong>T0~T3 四个时间窗</strong> 分层到达：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>目标延迟</th>
+<th>给出什么</th>
+<th>坐席可操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T0 知识卡</strong></td>
+<td>P95 ≤ 500ms</td>
+<td>检索返回的知识卡（标题/摘要/原文链接）</td>
+<td>立刻能引用卡内条款</td>
+</tr>
+<tr>
+<td><strong>T1 模板话术</strong></td>
+<td>P95 ≤ 800ms</td>
+<td>命中意图模板的预生成骨架句</td>
+<td>照念第一句</td>
+</tr>
+<tr>
+<td><strong>T2 LLM 首字</strong></td>
+<td>P95 ≤ 1.5s</td>
+<td>LLM 流式话术首字</td>
+<td>开始个性化表达</td>
+</tr>
+<tr>
+<td><strong>T3 LLM 完整</strong></td>
+<td>P95 ≤ 3s</td>
+<td>完整流式话术</td>
+<td>整段可参考</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键设计</strong>：T0+T1 在 800ms 内即可用（覆盖 80% 场景），T2~T3 后台流式补，<strong>坐席不等 T3</strong>。</p>
+<p><strong>长内容（条款详情、材料清单）由知识卡独立承载，不压进 LLM 话术输出</strong>。话术只承担&quot;短口语化开场 + 引导&quot;，完整信息点开知识卡查看。</p>
+<p><strong>高频意图组合（车险报案+第一现场 SOP 等约 20-30 种）预生成 + 缓存</strong>，命中后 &lt; 100ms 直出，预期覆盖率 70-80%。</p>
+<h3 id="23-架构演进路线">2.3 架构演进路线</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>架构方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一阶段（当前）</td>
+<td>ASR + LLM 分步方案，技术成熟、功能完整、易于调试</td>
+</tr>
+<tr>
+<td>第二阶段（优化体验）</td>
+<td>引入端到端模型（qwen3-audio-realtime-plus）优化非实时场景（摘要、工单），主链路保持 ASR+LLM</td>
+</tr>
+<tr>
+<td>第三阶段（全面演进）</td>
+<td>核心交互链路全面切换到端到端模型，原有 ASR 和 LLM 服务作为降级方案</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-降级与可靠性设计">2.4 降级与可靠性设计</h3>
+<table>
+<thead>
+<tr>
+<th>故障点</th>
+<th>降级策略</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FunASR 单通道断连</td>
+<td>自动重连，3 次失败后该通道标 DEGRADED</td>
+<td>重连 + 心跳</td>
+</tr>
+<tr>
+<td>RabbitMQ 不可用</td>
+<td>任务回退到 FastAPI BackgroundTasks</td>
+<td>TaskQueue 接口双实现</td>
+</tr>
+<tr>
+<td>百炼 RAG 超时</td>
+<td>返回兜底&quot;暂无推荐，请尝试搜索&quot;</td>
+<td>超时 2s 熔断</td>
+</tr>
+<tr>
+<td>百炼摘要超时</td>
+<td>5min 后允许坐席点击&quot;占位摘要&quot;提交</td>
+<td>异步轮询</td>
+</tr>
+<tr>
+<td>WebSocket 断连</td>
+<td>前端指数退避重连</td>
+<td>max 5 次</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-数据模型设计">3. 数据模型设计</h2>
+<h3 id="31-数据库选型">3.1 数据库选型</h3>
+<p>选用 <strong>PostgreSQL</strong> 作为核心数据库，原因：</p>
+<ul>
+<li>支持 JSONB 类型，灵活存储 AI 返回的复杂结构数据</li>
+<li>支持事务和并发控制，满足业务数据一致性要求</li>
+<li>生态成熟，与 FastAPI / Python 生态集成良好</li>
+<li>向量检索需求（pgvector）保留至第二阶段评估</li>
+</ul>
+<h3 id="32-核心表结构">3.2 核心表结构</h3>
+<h4>3.2.1 坐席辅助会话表（<code>assistant_session</code>）</h4>
+<p>记录每一通电话的辅助会话状态。</p>
+<pre><code class="language-sql">CREATE TABLE assistant_session (
+    id              BIGSERIAL PRIMARY KEY,
+    session_id      VARCHAR(64) NOT NULL UNIQUE,        -- 会话 ID（自生成 UUID）
+    call_id         VARCHAR(64),                       -- 通话 ID（来自话务平台）
+    agent_id        BIGINT NOT NULL,                    -- 坐席 ID
+    customer_phone  VARCHAR(20),                       -- 客户号码
+    skill_group     VARCHAR(50),                       -- 技能组（如&quot;车险理赔&quot;）
+    status          VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',  -- ACTIVE / CLOSED
+    start_time      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    end_time        TIMESTAMP
+);
+CREATE INDEX idx_session_call ON assistant_session(call_id);
+COMMENT ON TABLE assistant_session IS '坐席辅助会话表';
+</code></pre>
+<h4>3.2.2 坐席辅助交互记录表（<code>assistant_interaction_log</code>）</h4>
+<p>核心表，记录 ASR 和 RAG 的完整交互过程，用于效果评估和 Bad Case 修复。</p>
+<pre><code class="language-sql">CREATE TABLE assistant_interaction_log (
+    id                        BIGSERIAL PRIMARY KEY,
+    session_id                VARCHAR(64) NOT NULL,
+    role                      VARCHAR(10) NOT NULL,    -- CUSTOMER / AGENT / SYSTEM
+    content                   TEXT NOT NULL,            -- ASR 转写结果
+    seq                       BIGINT NOT NULL,         -- 句序号（按序回放）
+    is_final                  BOOLEAN NOT NULL DEFAULT FALSE,  -- 是否最终句（流式中区分）
+    ai_intent                 VARCHAR(50),              -- AI 识别的意图标签
+    ai_recommended_knowledge  JSONB,                    -- AI 推荐的知识片段
+    ai_generated_reply        TEXT,                     -- AI 生成的推荐话术
+    rag_task_id               VARCHAR(64),              -- 关联 rag.queue 任务 ID
+    created_at                TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (session_id) REFERENCES assistant_session(session_id) ON DELETE CASCADE
+);
+CREATE INDEX idx_interaction_session_time ON assistant_interaction_log(session_id, seq);
+COMMENT ON TABLE assistant_interaction_log IS '坐席辅助交互记录表';
+</code></pre>
+<h4>3.2.3 通话摘要表（<code>assistant_summary</code>）</h4>
+<pre><code class="language-sql">CREATE TABLE assistant_summary (
+    id                BIGSERIAL PRIMARY KEY,
+    session_id        VARCHAR(64) NOT NULL UNIQUE,
+    topic             TEXT,                          -- 议题
+    customer_needs    TEXT,                          -- 客户诉求
+    conclusion        TEXT,                          -- 结论
+    todo_items        JSONB,                         -- 待办列表 [{item, owner, due}]
+    raw_text          TEXT NOT NULL,                 -- LLM 原始输出（坐席编辑前的版本）
+    edited_text       TEXT,                          -- 坐席编辑后的版本
+    is_final          BOOLEAN NOT NULL DEFAULT FALSE,-- 坐席是否已确认保存
+    llm_model         VARCHAR(50),                   -- 使用的模型版本（用于效果对比）
+    llm_latency_ms    INTEGER,                       -- 摘要生成耗时
+    summary_task_id   VARCHAR(64),                   -- 关联 summary.queue 任务 ID
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    edited_at         TIMESTAMP,
+    FOREIGN KEY (session_id) REFERENCES assistant_session(session_id) ON DELETE CASCADE
+);
+COMMENT ON TABLE assistant_summary IS '通话摘要表';
+</code></pre>
+<h4>3.2.4 异步任务追踪表（<code>task_record</code>）</h4>
+<pre><code class="language-sql">CREATE TABLE task_record (
+    id          BIGSERIAL PRIMARY KEY,
+    task_id     VARCHAR(64) NOT NULL UNIQUE,    -- 任务 ID（与 MQ 消息 ID 一致）
+    queue_name  VARCHAR(50) NOT NULL,           -- rag / summary / audit
+    session_id  VARCHAR(64),
+    status      VARCHAR(20) NOT NULL,           -- PENDING / RUNNING / SUCCESS / FAILED / DEGRADED
+    payload     JSONB,                          -- 任务入参快照
+    result      JSONB,                          -- 任务结果
+    error       TEXT,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished_at TIMESTAMP
+);
+CREATE INDEX idx_task_status ON task_record(status, created_at);
+COMMENT ON TABLE task_record IS '异步任务追踪表';
+</code></pre>
+<h3 id="33-字段说明">3.3 字段说明</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>所属表</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_id</code></td>
+<td><code>assistant_session</code></td>
+<td>VARCHAR(64)</td>
+<td>会话唯一标识（自生成 UUID）</td>
+</tr>
+<tr>
+<td><code>call_id</code></td>
+<td><code>assistant_session</code></td>
+<td>VARCHAR(64)</td>
+<td>通话 ID（来自话务平台）</td>
+</tr>
+<tr>
+<td><code>agent_id</code></td>
+<td><code>assistant_session</code></td>
+<td>BIGINT</td>
+<td>坐席 ID，关联 CRM 系统</td>
+</tr>
+<tr>
+<td><code>customer_phone</code></td>
+<td><code>assistant_session</code></td>
+<td>VARCHAR(20)</td>
+<td>客户来电号码</td>
+</tr>
+<tr>
+<td><code>skill_group</code></td>
+<td><code>assistant_session</code></td>
+<td>VARCHAR(50)</td>
+<td>技能组（用于路由到对应知识库）</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>assistant_session</code></td>
+<td>VARCHAR(20)</td>
+<td>ACTIVE（进行中）/ CLOSED（已结束）</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>VARCHAR(10)</td>
+<td>CUSTOMER（客户）/ AGENT（坐席）/ SYSTEM（系统）</td>
+</tr>
+<tr>
+<td><code>seq</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>BIGINT</td>
+<td>句序号，按时间顺序单调递增</td>
+</tr>
+<tr>
+<td><code>is_final</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>BOOLEAN</td>
+<td>流式转写中区分中间态与最终态</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>TEXT</td>
+<td>ASR 转写的文本内容</td>
+</tr>
+<tr>
+<td><code>ai_intent</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>VARCHAR(50)</td>
+<td>AI 识别的客户意图标签</td>
+</tr>
+<tr>
+<td><code>ai_recommended_knowledge</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>JSONB</td>
+<td>AI 推荐的知识片段，含标题、摘要、来源</td>
+</tr>
+<tr>
+<td><code>ai_generated_reply</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>TEXT</td>
+<td>AI 生成的推荐话术</td>
+</tr>
+<tr>
+<td><code>rag_task_id</code></td>
+<td><code>assistant_interaction_log</code></td>
+<td>VARCHAR(64)</td>
+<td>关联 rag.queue 异步任务 ID</td>
+</tr>
+<tr>
+<td><code>topic</code> / <code>customer_needs</code> / <code>conclusion</code> / <code>todo_items</code></td>
+<td><code>assistant_summary</code></td>
+<td>TEXT/JSONB</td>
+<td>摘要四要素</td>
+</tr>
+<tr>
+<td><code>raw_text</code> / <code>edited_text</code></td>
+<td><code>assistant_summary</code></td>
+<td>TEXT</td>
+<td>LLM 原版与坐席编辑后双留底</td>
+</tr>
+<tr>
+<td><code>llm_model</code> / <code>llm_latency_ms</code></td>
+<td><code>assistant_summary</code></td>
+<td>—</td>
+<td>摘要效果评估用</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-接口规范">4. 接口规范</h2>
+<h3 id="41-通信协议总览">4.1 通信协议总览</h3>
+<p>坐席辅助系统对实时性要求极高，采用 <strong>WebSocket 推送 + RESTful API + 异步任务队列</strong> 的组合方案：</p>
+<table>
+<thead>
+<tr>
+<th>通道</th>
+<th>协议</th>
+<th>方向</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebSocket（后端→前端）</td>
+<td>WS</td>
+<td>server push</td>
+<td>ASR 文本、AI 推荐、摘要就绪、任务状态</td>
+</tr>
+<tr>
+<td>RESTful API</td>
+<td>HTTP/JSON</td>
+<td>request/response</td>
+<td>会话管理、知识搜索、摘要 CRUD</td>
+</tr>
+<tr>
+<td>阿里云 FunASR</td>
+<td>WS（双 channel）</td>
+<td>client connect</td>
+<td>语音流入口</td>
+</tr>
+<tr>
+<td>阿里云百炼</td>
+<td>HTTP POST + SSE</td>
+<td>request/stream</td>
+<td>RAG 检索、LLM 生成</td>
+</tr>
+<tr>
+<td>RabbitMQ</td>
+<td>AMQP</td>
+<td>内部</td>
+<td>异步任务调度</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-WebSocket-实时消息协议后端--前端">4.2 WebSocket 实时消息协议（后端 → 前端）</h3>
+<h4>4.2.1 连接与鉴权</h4>
+<ul>
+<li>连接：<code>wss://{host}/ws/assistant?session_id={...}&amp;token={...}</code></li>
+<li>鉴权：JWT，token 由坐席登录后端颁发</li>
+<li>心跳：30s 一次 ping/pong，60s 无响应视为断连</li>
+<li>重连：前端指数退避，最多 5 次</li>
+</ul>
+<h4>4.2.2 事件类型清单</h4>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>触发时机</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SESSION_CREATED</code></td>
+<td>通话进线</td>
+<td><code>session_id, call_id, agent_id, customer_phone</code></td>
+</tr>
+<tr>
+<td><code>ASR_TEXT_UPDATE</code></td>
+<td>ASR 流式输出</td>
+<td><strong><code>role</code> (agent/customer)</strong>, <code>seq, content, is_final, timestamp</code></td>
+</tr>
+<tr>
+<td><code>AI_ASSIST_UPDATE</code></td>
+<td>RAG 结果就绪</td>
+<td><code>intent, intent_confidence, knowledge, suggested_reply, suggested_reply_confidence</code></td>
+</tr>
+<tr>
+<td><code>SUMMARY_READY</code></td>
+<td>摘要生成完成</td>
+<td><code>summary_id, topic, customer_needs, conclusion, todo_items, raw_text</code></td>
+</tr>
+<tr>
+<td><code>TASK_STATUS</code></td>
+<td>异步任务状态变化</td>
+<td><code>task_id, queue, status, progress</code></td>
+</tr>
+<tr>
+<td><code>SESSION_ENDED</code></td>
+<td>通话挂断</td>
+<td><code>session_id, end_time, duration_sec</code></td>
+</tr>
+<tr>
+<td><code>CONNECT_ERROR</code></td>
+<td>连接异常</td>
+<td><code>code, message</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注：<code>QUALITY_ALERT</code>（实时质检）保留事件位但第二阶段启用，前端暂不处理。</p>
+</blockquote>
+<h4>4.2.3 关键事件数据结构示例</h4>
+<p><strong>ASR_TEXT_UPDATE（双声道）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;ASR_TEXT_UPDATE&quot;,
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;timestamp&quot;: 1723968000000,
+  &quot;data&quot;: {
+    &quot;role&quot;: &quot;customer&quot;,
+    &quot;seq&quot;: 42,
+    &quot;content&quot;: &quot;我家里宽带突然连不上了&quot;,
+    &quot;is_final&quot;: true
+  }
+}
+</code></pre>
+<p><strong>AI_ASSIST_UPDATE</strong>：</p>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;AI_ASSIST_UPDATE&quot;,
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;timestamp&quot;: 1723968050000,
+  &quot;data&quot;: {
+    &quot;intent&quot;: &quot;broadband_repair&quot;,
+    &quot;intent_confidence&quot;: 0.92,
+    &quot;knowledge&quot;: {
+      &quot;title&quot;: &quot;光猫亮红灯故障排查指南&quot;,
+      &quot;summary&quot;: &quot;请引导客户检查光纤接口是否松动...&quot;,
+      &quot;source_url&quot;: &quot;/kb/article/1024&quot;,
+      &quot;score&quot;: 0.87
+    },
+    &quot;suggested_reply&quot;: &quot;您好，光猫亮红灯通常是因为光纤线路问题...&quot;,
+    &quot;suggested_reply_confidence&quot;: 0.78
+  }
+}
+</code></pre>
+<p><strong>SUMMARY_READY</strong>：</p>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;SUMMARY_READY&quot;,
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;timestamp&quot;: 1723969000000,
+  &quot;data&quot;: {
+    &quot;summary_id&quot;: 1024,
+    &quot;topic&quot;: &quot;宽带故障报修&quot;,
+    &quot;customer_needs&quot;: &quot;客户家中宽带无法连接，光猫亮红灯&quot;,
+    &quot;conclusion&quot;: &quot;已指导客户检查光纤接头，问题待跟进&quot;,
+    &quot;todo_items&quot;: [
+      {&quot;item&quot;: &quot;30 分钟内回访客户确认故障状态&quot;, &quot;owner&quot;: &quot;agent&quot;, &quot;due&quot;: &quot;2026-08-18T11:00:00Z&quot;}
+    ],
+    &quot;raw_text&quot;: &quot;（LLM 原始输出文本，供坐席编辑参考）&quot;
+  }
+}
+</code></pre>
+<h3 id="43-RESTful-API-接口">4.3 RESTful API 接口</h3>
+<h4>4.3.1 会话管理接口</h4>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/assistant/sessions</code></td>
+<td>创建新会话（通话进线时调用）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/assistant/sessions/{session_id}</code></td>
+<td>查询会话详情</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/assistant/sessions</code></td>
+<td>会话列表（分页查询）</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/assistant/sessions/{session_id}</code></td>
+<td>更新会话状态（挂断时标记 CLOSED）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>POST /sessions 请求体</strong>：</p>
+<pre><code class="language-json">{
+  &quot;call_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;agent_id&quot;: 10086,
+  &quot;customer_phone&quot;: &quot;13800138000&quot;,
+  &quot;skill_group&quot;: &quot;车险理赔&quot;
+}
+</code></pre>
+<p><strong>响应</strong>：</p>
+<pre><code class="language-json">{
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;status&quot;: &quot;ACTIVE&quot;,
+  &quot;start_time&quot;: &quot;2026-08-18T10:30:00Z&quot;
+}
+</code></pre>
+<h4>4.3.2 知识搜索接口（P0）</h4>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/assistant/search</code></td>
+<td>坐席主动搜索知识库（兜底自动推荐）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>请求体</strong>：</p>
+<pre><code class="language-json">{
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;query&quot;: &quot;微创手术 医疗险 报销&quot;,
+  &quot;top_k&quot;: 5
+}
+</code></pre>
+<p><strong>响应</strong>：</p>
+<pre><code class="language-json">{
+  &quot;results&quot;: [
+    {
+      &quot;title&quot;: &quot;XX 百万医疗险理赔材料清单&quot;,
+      &quot;summary&quot;: &quot;必须提供的材料：出院小结、病理报告、发票原件...&quot;,
+      &quot;source_url&quot;: &quot;/kb/article/2031&quot;,
+      &quot;score&quot;: 0.91,
+      &quot;snippet&quot;: &quot;出院后 5 个工作日内...&quot;
+    }
+  ],
+  &quot;took_ms&quot;: 320
+}
+</code></pre>
+<h4>4.3.3 摘要接口（P0）</h4>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/assistant/sessions/{id}/summary</code></td>
+<td>获取摘要（含 LLM 原始版 + 坐席编辑版）</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/assistant/sessions/{id}/summary</code></td>
+<td>保存坐席编辑后的摘要</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PATCH 请求体</strong>：</p>
+<pre><code class="language-json">{
+  &quot;topic&quot;: &quot;宽带故障报修&quot;,
+  &quot;customer_needs&quot;: &quot;客户家中宽带无法连接&quot;,
+  &quot;conclusion&quot;: &quot;已初步排查，待回访&quot;,
+  &quot;todo_items&quot;: [
+    {&quot;item&quot;: &quot;30 分钟内回访&quot;, &quot;owner&quot;: &quot;agent&quot;}
+  ],
+  &quot;is_final&quot;: true
+}
+</code></pre>
+<h3 id="44-外部服务调用规范">4.4 外部服务调用规范</h3>
+<h4>4.4.1 阿里云 FunASR（双通道）</h4>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对接服务</td>
+<td>阿里云智能语音交互 - FunASR</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>WebSocket（阿里云标准协议）</td>
+</tr>
+<tr>
+<td><strong>通道数</strong></td>
+<td><strong>2 个</strong>（agent_stream / customer_stream）</td>
+</tr>
+<tr>
+<td>模式</td>
+<td>后端作为 client 主动连接，每条通道单独鉴权</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>坐席或客户通路的 PCM/16kHz 音频流</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>实时转写文本流（带口语润色）</td>
+</tr>
+<tr>
+<td>关键参数</td>
+<td><code>enable_words: true, punctuation: false, 口语润色: 开启</code></td>
+</tr>
+<tr>
+<td><strong>关键约束</strong></td>
+<td>两条通道共用同一个 <code>session_id</code>，便于回放对齐</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FunASR 接入示意</strong>：</p>
+<pre><code>坐席语音流 ──→ [FunASR Client A] ──┐
+                                    ├─→ 转写文本(带 role) ─→ RAG
+客户语音流 ──→ [FunASR Client B] ──┘
+</code></pre>
+<h4>4.4.2 阿里云百炼 RAG 调用</h4>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对接服务</td>
+<td>阿里云百炼 (Model Studio)</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>HTTP POST + SSE 流式响应</td>
+</tr>
+<tr>
+<td>Endpoint</td>
+<td><code>/api/v1/apps/{app_id}/completion</code></td>
+</tr>
+<tr>
+<td>流式模式</td>
+<td><code>stream: true</code>（<strong>强制开启</strong>，否则失去流式价值）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RAG 请求体示例</strong>：</p>
+<pre><code class="language-json">{
+  &quot;input&quot;: {
+    &quot;prompt&quot;: &quot;客户说：我上个月做了个微创手术，现在出院了，你们这个百万医疗险能报销吗？需要交什么材料？&quot;
+  },
+  &quot;parameters&quot;: {
+    &quot;stream&quot;: true,
+    &quot;session_id&quot;: &quot;call_20260818_001&quot;
+  }
+}
+</code></pre>
+<p><strong>SSE 流式响应示例</strong>：</p>
+<pre><code>data: {&quot;choices&quot;:[{&quot;delta&quot;:{&quot;content&quot;:&quot;您好，只要您购买的医疗险在有效期内...&quot;}}]}
+data: {&quot;choices&quot;:[{&quot;delta&quot;:{&quot;content&quot;:&quot;您需要准备好出院小结、病理报告和发票原件。&quot;}}]}
+data: [DONE]
+</code></pre>
+<p><strong>v2.1 补充 — 检索模式选型</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>检索延迟</th>
+<th>准确率</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>普通 RAG</strong>（单次向量检索）</td>
+<td>200-500ms</td>
+<td>中</td>
+<td><strong>MVP 首选</strong>，覆盖 80% 意图</td>
+</tr>
+<tr>
+<td><strong>混合检索</strong>（向量+BM25+RRF 融合）</td>
+<td>300-700ms</td>
+<td>中高</td>
+<td>MVP 优化项，错误码/产品型号等精确匹配场景</td>
+</tr>
+<tr>
+<td><strong>Agentic Search</strong>（多轮规划）</td>
+<td>1-5s+</td>
+<td>高</td>
+<td><strong>二期评估</strong>，跨文档/多库复杂查询</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MVP 决策</strong>：先用<strong>普通 RAG</strong>，Week 2 接入时做小流量 A/B 对比测试，混合检索的 ROI 数据说话，再决定升级到 Agentic。</p>
+<p><strong>v2.1 补充 — 分级流式输出策略</strong>：</p>
+<p>按意图复杂度自动选择输出模式，控制首字延迟（TTFT）：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>触发条件</th>
+<th>输出 token</th>
+<th>TTFT (P95)</th>
+<th>完整生成</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>快答</strong></td>
+<td>FAQ / 简单查询</td>
+<td>50-80</td>
+<td>≤ 400ms</td>
+<td>≤ 1.5s</td>
+<td>命中模板缓存时 &lt; 100ms</td>
+</tr>
+<tr>
+<td><strong>标准</strong></td>
+<td>SOP / 条款解释（默认）</td>
+<td>80-150</td>
+<td>≤ 500ms</td>
+<td>≤ 2s</td>
+<td>兜底模式</td>
+</tr>
+<tr>
+<td><strong>详细</strong></td>
+<td>产品对比 / 综合答复</td>
+<td>150-300</td>
+<td>≤ 700ms</td>
+<td>≤ 3-4s</td>
+<td>长内容进知识卡，话术不堆字数</td>
+</tr>
+<tr>
+<td><strong>分段流式</strong></td>
+<td>复杂答复</td>
+<td>300+</td>
+<td>≤ 800ms</td>
+<td>≤ 5s（分两段）</td>
+<td>LLM 首句先出，剩余内容在卡片&quot;展开&quot;区继续流</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键约束</strong>：</p>
+<ul>
+<li>LLM 选型：默认 <code>qwen-turbo</code>（TTFT 快），复杂场景 <code>qwen-plus</code></li>
+<li>Prompt 长度：&lt; 200 tokens</li>
+<li>输出长度：默认限 150 tokens（避免完整生成久）</li>
+<li><strong>长内容不压进话术</strong>——落到知识卡独立渲染</li>
+</ul>
+<h4>4.4.3 RabbitMQ 任务队列</h4>
+<p><strong>队列规划</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>生产者</th>
+<th>消费者</th>
+<th>任务类型</th>
+<th>优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag.queue</code></td>
+<td>ASR 服务</td>
+<td>RAG worker</td>
+<td>触发 RAG 检索 + 话术生成</td>
+<td>高（实时）</td>
+</tr>
+<tr>
+<td><code>summary.queue</code></td>
+<td>SESSION_ENDED 处理器</td>
+<td>Summary worker</td>
+<td>摘要生成</td>
+<td>中（话后）</td>
+</tr>
+<tr>
+<td><code>audit.queue</code></td>
+<td>（第二阶段）</td>
+<td>Audit worker</td>
+<td>实时质检</td>
+<td>低（预留）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>任务格式（统一）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;task_id&quot;: &quot;uuid&quot;,
+  &quot;queue&quot;: &quot;rag.queue&quot;,
+  &quot;session_id&quot;: &quot;call_20260818_001&quot;,
+  &quot;payload&quot;: { ... },
+  &quot;created_at&quot;: 1723968000000,
+  &quot;max_retries&quot;: 3
+}
+</code></pre>
+<p><strong>TaskQueue 接口抽象（双实现）</strong>：</p>
+<pre><code class="language-python">class TaskQueue(Protocol):
+    def enqueue(self, task: Task) -&gt; str: ...           # 入队，返回 task_id
+    def register_handler(self, queue: str, handler: Callable): ...
+
+class RabbitMQTaskQueue: ...   # 生产实现
+class InMemoryTaskQueue: ...   # 降级实现（MQ 不可用时，基于 FastAPI BackgroundTasks）
+</code></pre>
+<p><strong>降级切换</strong>：启动时检查 RabbitMQ 健康，失败自动用 InMemory。健康检查每 60s 一次，恢复后自动切回。</p>
+<hr />
+<h2 id="5-页面与交互">5. 页面与交互</h2>
+<h3 id="51-页面-1坐席通话工作台主页面">5.1 页面 1：坐席通话工作台（主页面）</h3>
+<p><strong>页面概述</strong>：坐席接听/通话中的主界面，承载实时转写与知识推荐两大核心能力。进入条件：坐席登录后处于通话中（有活跃语音流）。</p>
+<p><strong>布局</strong>：左右两栏 + 顶部通话信息栏</p>
+<pre><code>┌──────────────────────────────────────────────────────────┐
+│ 通话信息：call_id | 客户 138xxxx | 时长 02:34 | 静音 | 挂断 │
+├──────────────────────────────┬───────────────────────────┤
+│  转写面板（左 60%）            │  推荐区（右 40%）           │
+│  ┌────────────────────────┐  │  ┌─────────────────────┐  │
+│  │ 坐席：您好，请问有什么 │  │  │ 意图：宽带报修         │  │
+│  │     可以帮您？         │  │  │ 置信度：92%           │  │
+│  ├────────────────────────┤  │  ├─────────────────────┤  │
+│  │ 客户：我家宽带连不上   │  │  │ 知识卡：              │  │
+│  │ 客户：光猫亮红灯       │  │  │ 光猫亮红灯排查指南    │  │
+│  └────────────────────────┘  │  ├─────────────────────┤  │
+│  [搜索框：________________🔍] │  │ 话术：                │  │
+│                              │  │ &quot;您好，光猫亮红灯...&quot;  │  │
+│                              │  │ [采纳] [不感兴趣]      │  │
+│                              │  └─────────────────────┘  │
+└──────────────────────────────┴───────────────────────────┘
+</code></pre>
+<p><strong>核心功能组件</strong>：</p>
+<ol>
+<li><strong>转写面板</strong>：双声道（坐席 / 客户）实时转写文本，增量滚动上屏；当前说话方高亮；支持最小化。</li>
+<li><strong>知识推荐区</strong>：随转写内容实时推送知识卡片（卡片含标题、摘要、来源、置信度）；点击卡片展开详情与引用原文；支持&quot;不感兴趣&quot;收起。</li>
+<li><strong>知识搜索框</strong>：坐席手动输入关键词检索知识库，结果列表可点击查看详情（兜底自动推荐）。</li>
+<li><strong>通话信息栏</strong>：当前通话标识（客户编号 / 来电号码）、通话时长、静音 / 挂断入口。</li>
+</ol>
+<p><strong>用户交互路径</strong>：接通来电 → 转写自动开始上屏 → 系统按对话实时推送知识卡片 → 坐席查看 / 采纳卡片或主动搜索 → 挂断 → 跳转摘要确认页。</p>
+<h3 id="52-页面-2通话摘要确认页">5.2 页面 2：通话摘要确认页</h3>
+<p><strong>页面概述</strong>：通话结束后展示自动生成的摘要，供坐席确认、编辑与保存。</p>
+<p><strong>布局</strong>：</p>
+<pre><code>┌──────────────────────────────────────────────────────────┐
+│ 通话摘要确认 - 客户 138xxxx - 2026-08-18 10:30           │
+├──────────────────────────────┬───────────────────────────┤
+│  摘要编辑区（左 60%）          │  转写回看区（右 40%）      │
+│  ┌────────────────────────┐  │  [可滚动转写]              │
+│  │ 议题：[可编辑]          │  │  支持定位到指定句子         │
+│  │ 客户诉求：[可编辑]      │  │  双击跳到对应转写位置       │
+│  │ 结论：[可编辑]          │  │                           │
+│  │ 待办：[可编辑列表]      │  │                           │
+│  │ [+ 添加待办]            │  │                           │
+│  └────────────────────────┘  │                           │
+│  [保存]                       │                           │
+└──────────────────────────────┴───────────────────────────┘
+</code></pre>
+<p><strong>核心功能组件</strong>：</p>
+<ol>
+<li><strong>结构化摘要区</strong>：议题、客户诉求、结论、待办事项，分区块展示，可逐块编辑。</li>
+<li><strong>转写回看区</strong>：关联的完整转写记录，支持定位查看（辅助坐席核对摘要）。</li>
+<li><strong>操作区</strong>：&quot;保存&quot;（归档到通话记录）。</li>
+</ol>
+<p><strong>用户交互路径</strong>：挂断 → 系统自动生成摘要 → 坐席核对 / 编辑 → 点击保存 → 回到通话列表。</p>
+<h3 id="53-页面-3历史通话记录P1本期规划">5.3 页面 3：历史通话记录（P1，本期规划）</h3>
+<p><strong>页面概述</strong>：展示已归档通话列表，含转写、摘要，支持检索。
+<strong>核心功能组件</strong>：</p>
+<ol>
+<li>通话列表（时间、客户、时长、摘要概览）。</li>
+<li>通话详情（转写回放 + 摘要 + 知识推荐记录）。</li>
+</ol>
+<h3 id="54-页面-4运营知识库管理页P1本期规划">5.4 页面 4：运营知识库管理页（P1，本期规划）</h3>
+<p><strong>页面概述</strong>：运营人员上传/管理知识文档，供 RAG 检索。
+<strong>核心功能组件</strong>：</p>
+<ol>
+<li>文档上传（格式：PDF / Word / Markdown，走百炼知识库）。</li>
+<li>文档列表与状态管理（启用 / 停用 / 版本）。</li>
+</ol>
+<hr />
+<h2 id="6-非功能需求">6. 非功能需求</h2>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>性能（v2.1 拆分为 T0~T3 分层指标，详见下表）</strong></td>
+<td>转写增量上屏低延迟（P50 ≤ 800ms）；WebSocket 长连接稳定，断线重连；消息队列削峰（RabbitMQ）</td>
+</tr>
+<tr>
+<td><strong>安全</strong></td>
+<td>通话语音流与转写文本属敏感数据，传输加密；凭据不硬编码；权限按角色隔离</td>
+</tr>
+<tr>
+<td><strong>可用性</strong></td>
+<td>转写/推荐服务单点故障不影响通话录音落地；支持服务降级（推荐服务不可用，转写仍可用；MQ 不可用自动切到 InMemory）</td>
+</tr>
+<tr>
+<td><strong>可观测</strong></td>
+<td>全链路日志（[DEBUG] 规范）、调用链追踪、关键指标监控、task_record 任务追踪表</td>
+</tr>
+<tr>
+<td><strong>部署</strong></td>
+<td>Docker 化；生产基于 K8s 蓝绿部署</td>
+</tr>
+</tbody>
+</table>
+<p><strong>v2.1 性能分层指标</strong>（坐席实时场景，<strong>1-2s 体感延迟</strong>为关键约束）：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>指标</th>
+<th>P50</th>
+<th>P95</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T0</strong></td>
+<td>知识卡返回（仅检索，无 LLM 生成）</td>
+<td>≤ 200ms</td>
+<td>≤ 500ms</td>
+<td>走普通 RAG，命中缓存 &lt; 100ms</td>
+</tr>
+<tr>
+<td><strong>T1</strong></td>
+<td>模板话术出骨架</td>
+<td>≤ 300ms</td>
+<td>≤ 800ms</td>
+<td>命中预生成缓存 &lt; 100ms</td>
+</tr>
+<tr>
+<td><strong>T2</strong></td>
+<td>LLM 流式话术首字（TTFT）</td>
+<td>≤ 400ms</td>
+<td>≤ 1.5s</td>
+<td>qwen-turbo + 限长 prompt</td>
+</tr>
+<tr>
+<td><strong>T3</strong></td>
+<td>LLM 流式话术完整</td>
+<td>—</td>
+<td>≤ 3s</td>
+<td><strong>不阻塞坐席</strong>，仅作背景流</td>
+</tr>
+<tr>
+<td>—</td>
+<td>转写上屏延迟</td>
+<td>≤ 500ms</td>
+<td>≤ 800ms</td>
+<td>FunASR 双通道</td>
+</tr>
+<tr>
+<td>—</td>
+<td>摘要生成耗时</td>
+<td>≤ 5s</td>
+<td>≤ 10s</td>
+<td>通话挂断后异步</td>
+</tr>
+<tr>
+<td>—</td>
+<td>WebSocket 断连率</td>
+<td>—</td>
+<td>&lt; 0.1%</td>
+<td>重连 + 心跳</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心约束</strong>：T0+T1 在 800ms 内给到坐席，<strong>坐席不等 T3</strong> 就能开始用。完整话术作为参考，边生成边显示。</p>
+<p><strong>降级策略</strong>：</p>
+<ul>
+<li>检索超时（&gt;2s）→ 返回兜底&quot;暂无推荐，请尝试搜索&quot;，不卡坐席</li>
+<li>模板缓存未命中 → 走 LLM 流式（不阻塞 T0+T1 中的 T0）</li>
+<li>LLM 失败 → 知识卡仍正常显示，仅话术缺失</li>
+</ul>
+<hr />
+<h2 id="7-测试项清单">7. 测试项清单</h2>
+<blockquote>
+<p>按&quot;先写测试项再写代码&quot;的工程实践，本节列出 MVP 阶段的完整测试矩阵，作为后续 TDD 落地的索引。</p>
+</blockquote>
+<h3 id="71-模块测试单元">7.1 模块测试（单元）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>测试目标</th>
+<th>用例</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UT-01</td>
+<td>FunASR 双通道并发</td>
+<td>同时推坐席+客户 PCM 流</td>
+<td>两条流独立转写，role 标记正确</td>
+</tr>
+<tr>
+<td>UT-02</td>
+<td>RAG 触发器</td>
+<td>推入 3 句客户文本</td>
+<td>rag.queue 收到 1 条消息，task_record 落库</td>
+</tr>
+<tr>
+<td>UT-03</td>
+<td>摘要生成</td>
+<td>推入完整转写文本</td>
+<td>摘要 P95 ≤ 10s，含四要素</td>
+</tr>
+<tr>
+<td>UT-04</td>
+<td>TaskQueue 抽象</td>
+<td>mock MQ 不可用</td>
+<td>自动切到 InMemory 实现</td>
+</tr>
+<tr>
+<td>UT-05</td>
+<td>搜索接口</td>
+<td><code>query=&quot;微创手术 报销&quot;</code></td>
+<td>返回 top-5 知识卡，按 score 倒序</td>
+</tr>
+<tr>
+<td>UT-06</td>
+<td>摘要保存</td>
+<td>PATCH /summary 含 <code>is_final=true</code></td>
+<td>数据库更新，session 关联</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-集成测试">7.2 集成测试</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>测试场景</th>
+<th>验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IT-01</td>
+<td>完整通话生命周期</td>
+<td>进线→转写→RAG→搜索→挂断→摘要→保存 全链路通</td>
+</tr>
+<tr>
+<td>IT-02</td>
+<td>MQ 故障降级</td>
+<td>杀掉 RabbitMQ 容器，10s 内切换到 InMemory</td>
+</tr>
+<tr>
+<td>IT-03</td>
+<td>FunASR 单通道断连</td>
+<td>关闭坐席通道，客户通道持续转写不中断</td>
+</tr>
+<tr>
+<td>IT-04</td>
+<td>摘要超时兜底</td>
+<td>mock 百炼摘要 5min 未响应，前端收到占位提示</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-业务测试">7.3 业务测试</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>案例</th>
+<th>验证点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BT-01</td>
+<td>车险理赔报案</td>
+<td>意图=车险理赔 / 推荐 SOP 文档 / 话术匹配 / 摘要含&quot;报案&quot;</td>
+</tr>
+<tr>
+<td>BT-02</td>
+<td>健康险理赔咨询</td>
+<td>意图=医疗险理赔 / 推荐材料清单 / 话术合规 / 摘要含&quot;理赔材料&quot;</td>
+</tr>
+<tr>
+<td>BT-03</td>
+<td>退保与保全变更</td>
+<td>意图=退保 / 推荐挽留话术 / 摘要含&quot;退保&quot;</td>
+</tr>
+<tr>
+<td>BT-04</td>
+<td>摘要质量</td>
+<td>三个案例的 LLM 摘要均能通过坐席编辑后保存（编辑率 &lt; 30%）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="74-性能测试v21-分层指标">7.4 性能测试（v2.1 分层指标）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>指标</th>
+<th>目标</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PT-01</td>
+<td>转写上屏延迟 P50</td>
+<td>≤ 500ms</td>
+<td>FunASR 双通道</td>
+</tr>
+<tr>
+<td>PT-02</td>
+<td>转写上屏延迟 P95</td>
+<td>≤ 800ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>PT-03</strong></td>
+<td><strong>T0 知识卡返回 P95</strong></td>
+<td><strong>≤ 500ms</strong></td>
+<td>检索 API 单独测</td>
+</tr>
+<tr>
+<td><strong>PT-04</strong></td>
+<td><strong>T1 模板话术出骨架 P95</strong></td>
+<td><strong>≤ 800ms</strong></td>
+<td>缓存命中 &lt; 100ms</td>
+</tr>
+<tr>
+<td><strong>PT-05</strong></td>
+<td><strong>T2 LLM 流式首字（TTFT）P95</strong></td>
+<td><strong>≤ 1.5s</strong></td>
+<td>qwen-turbo</td>
+</tr>
+<tr>
+<td><strong>PT-06</strong></td>
+<td><strong>T3 LLM 完整话术 P95</strong></td>
+<td><strong>≤ 3s</strong></td>
+<td>不阻塞坐席</td>
+</tr>
+<tr>
+<td><strong>PT-07</strong></td>
+<td><strong>T0+T1 端到端 P95</strong></td>
+<td><strong>≤ 1s</strong></td>
+<td>关键体感指标</td>
+</tr>
+<tr>
+<td>PT-08</td>
+<td>摘要生成耗时 P95</td>
+<td>≤ 10s</td>
+<td>通话挂断后异步</td>
+</tr>
+<tr>
+<td>PT-09</td>
+<td>模板缓存命中率</td>
+<td>≥ 70%</td>
+<td>高频意图预生成</td>
+</tr>
+<tr>
+<td>PT-10</td>
+<td>RAG 检索超时熔断</td>
+<td>&lt; 0.1%</td>
+<td>超 2s 走兜底</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-开发时间表5-周单人全栈">8. 开发时间表（5 周单人全栈）</h2>
+<table>
+<thead>
+<tr>
+<th>周次</th>
+<th>核心任务</th>
+<th>产出 / 里程碑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Week 1</strong> 基建 + ASR 双通道</td>
+<td>FastAPI 骨架 / PG 建表（含 4 张 v2 表）/ FunASR 双 channel 接入 / RabbitMQ 部署 + TaskQueue 抽象</td>
+<td><strong>M1</strong>: 系统能&quot;听懂&quot;双声道人说话</td>
+</tr>
+<tr>
+<td><strong>Week 2</strong> 大脑接入（百炼 RAG）</td>
+<td>百炼知识库 + API 调通 / ASR→RAG 链路 / rag.queue 任务 / SSE 解析 / 入库</td>
+<td><strong>M2</strong>: 系统能&quot;查资料&quot;并异步思考</td>
+</tr>
+<tr>
+<td><strong>Week 3</strong> 实时通信 + 前端</td>
+<td>WebSocket 服务端 / RAG 推送 / Vue 坐席面板（左转写/右知识卡）/ 主动搜索框 / 联调</td>
+<td><strong>M3</strong>: AI 结果实时显示，含双声道</td>
+</tr>
+<tr>
+<td><strong>Week 4</strong> 摘要 + 业务闭环</td>
+<td>summary.queue + Summary worker / 摘要确认页 / 通话生命周期联调 / 进线→辅助→挂断→摘要</td>
+<td><strong>M4</strong>: 完整可交互 MVP 跑通</td>
+</tr>
+<tr>
+<td><strong>Week 5</strong> 压测 + Bad Case</td>
+<td>真实录音回放 / 端到端延迟验证 / 性能调优 / 摘要质量评估 / Bug 修复</td>
+<td><strong>M5</strong>: 可内测，端到端 ≤ 1.5s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键风险节点</strong>：</p>
+<ul>
+<li>Week 1 同时上 ASR 双通道 + RabbitMQ，是最重的一周，需要 Day 1 就开 RabbitMQ 容器</li>
+<li>Week 4 摘要页涉及前端 + 后端 + LLM 三个变量，bug 概率最高，预留 0.5 天缓冲</li>
+</ul>
+<hr />
+<h2 id="9-风险与应对">9. 风险与应对</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响</th>
+<th>应对措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FunASR 双通道识别率不达标</td>
+<td>转写质量差</td>
+<td>调优热词；单通道回退；考虑切换智能语音交互服务</td>
+</tr>
+<tr>
+<td>百炼 RAG 检索召回率低</td>
+<td>推荐不准确</td>
+<td>优化知识库文档质量；调整切片策略和检索参数</td>
+</tr>
+<tr>
+<td>RabbitMQ 部署/运维问题</td>
+<td>MVP 阻塞</td>
+<td>Week 1 Day 1 就启容器；提前准备 Docker Compose</td>
+</tr>
+<tr>
+<td>摘要生成超时</td>
+<td>坐席等待</td>
+<td>5min 后前端推送占位摘要；LLM 流式输出边生成边推</td>
+</tr>
+<tr>
+<td>端到端延迟过高</td>
+<td>坐席体验差</td>
+<td>优化流式处理链路；减少不必要的串行调用；RAG 触发改为&quot;3 句聚合&quot;</td>
+</tr>
+<tr>
+<td>WebSocket 连接不稳定</td>
+<td>实时推送中断</td>
+<td>心跳 + 指数退避 + 重连时同 session 续传</td>
+</tr>
+<tr>
+<td>Prompt 效果不稳定</td>
+<td>AI 输出质量波动</td>
+<td>建立 Prompt 测试集；持续迭代优化</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-待办Open-Question">10. 待办（Open Question）</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>事项</th>
+<th>状态</th>
+<th>影响</th>
+<th>依赖方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>第三方呼叫中心具体平台 + WebSocket 协议</td>
+<td>未解</td>
+<td>适配层实现</td>
+<td>业务 / 集成方</td>
+</tr>
+<tr>
+<td>2</td>
+<td>质检业务规则文档</td>
+<td>未解</td>
+<td>二期质检模块</td>
+<td>业务方</td>
+</tr>
+<tr>
+<td>3</td>
+<td>知识库初始文档范围与语种</td>
+<td>未解</td>
+<td>RAG 效果基线</td>
+<td>运营</td>
+</tr>
+<tr>
+<td>4</td>
+<td>双声道分离方式</td>
+<td>已决策（两条独立流）</td>
+<td>FunASR 双 channel</td>
+<td>—</td>
+</tr>
+<tr>
+<td>5</td>
+<td>pgvector 二期必要性</td>
+<td>已决策（二期评估）</td>
+<td>架构</td>
+<td>架构</td>
+</tr>
+<tr>
+<td>6</td>
+<td>摘要 LLM 模型选型</td>
+<td>待定</td>
+<td>摘要质量</td>
+<td>架构（建议 qwen-plus）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>摘要生成的提示词（Prompt）</td>
+<td>待写</td>
+<td>摘要效果</td>
+<td>开发者</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td><strong>RAG 检索模式选型（普通 vs 混合 vs Agentic Search）</strong></td>
+<td><strong>待定（v2.1 新增）</strong></td>
+<td>准确率 vs 延迟 trade-off</td>
+<td>架构（Week 2 A/B 测试）</td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td><strong>RAG 生成模型选型（qwen-turbo vs qwen-plus vs qwen-max）</strong></td>
+<td><strong>待定（v2.1 新增）</strong></td>
+<td>TTFT 与话术质量平衡</td>
+<td>架构（Week 2 压测）</td>
+</tr>
+<tr>
+<td><strong>10</strong></td>
+<td><strong>高频意图模板清单（车险报案、健康险理赔、退保等 20-30 种）</strong></td>
+<td><strong>待梳理（v2.1 新增）</strong></td>
+<td>缓存命中率、坐席体感延迟</td>
+<td>业务 + 开发者（Week 1 末）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-附录">11. 附录</h2>
+<h3 id="111-术语表">11.1 术语表</h3>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>全称</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASR</td>
+<td>Automatic Speech Recognition</td>
+<td>自动语音识别，将语音转为文本</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Large Language Model</td>
+<td>大语言模型</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Retrieval-Augmented Generation</td>
+<td>检索增强生成</td>
+</tr>
+<tr>
+<td>Agentic RAG</td>
+<td>Agentic RAG 4.0</td>
+<td>百炼平台的主动式检索能力</td>
+</tr>
+<tr>
+<td>SOP</td>
+<td>Standard Operating Procedure</td>
+<td>标准作业程序</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>Server-Sent Events</td>
+<td>服务器推送事件流</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>WebSocket Protocol</td>
+<td>全双工通信协议</td>
+</tr>
+<tr>
+<td>JSONB</td>
+<td>JSON Binary</td>
+<td>PostgreSQL 的二进制 JSON 存储格式</td>
+</tr>
+<tr>
+<td>MVP</td>
+<td>Minimum Viable Product</td>
+<td>最小可行性产品</td>
+</tr>
+<tr>
+<td>UAT</td>
+<td>User Acceptance Testing</td>
+<td>用户验收测试</td>
+</tr>
+<tr>
+<td><strong>role</strong></td>
+<td>—</td>
+<td><strong>v2 新增</strong>，标识转写来源是坐席（agent）还是客户（customer）</td>
+</tr>
+<tr>
+<td><strong>seq</strong></td>
+<td>—</td>
+<td><strong>v2 新增</strong>，句序号，便于按序回放</td>
+</tr>
+<tr>
+<td><strong>is_final</strong></td>
+<td>—</td>
+<td><strong>v2 新增</strong>，流式转写中区分中间态与最终态</td>
+</tr>
+<tr>
+<td><strong>task_record</strong></td>
+<td>—</td>
+<td><strong>v2 新增</strong>，异步任务追踪表，用于排障和效果评估</td>
+</tr>
+<tr>
+<td><strong>InMemoryTaskQueue</strong></td>
+<td>—</td>
+<td><strong>v2 新增</strong>，RabbitMQ 不可用时的降级实现</td>
+</tr>
+<tr>
+<td><strong>TTFT</strong></td>
+<td>Time To First Token</td>
+<td><strong>v2.1 新增</strong>，流式 LLM 第一个字返回时间，是坐席体感延迟的核心指标</td>
+</tr>
+<tr>
+<td><strong>T0 / T1 / T2 / T3</strong></td>
+<td>—</td>
+<td><strong>v2.1 新增</strong>，分层渲染四阶段：知识卡 → 模板话术 → LLM 首字 → LLM 完整</td>
+</tr>
+<tr>
+<td><strong>分级流式输出</strong></td>
+<td>—</td>
+<td><strong>v2.1 新增</strong>，按意图复杂度自动选择快答/标准/详细/分段四种模式</td>
+</tr>
+<tr>
+<td><strong>预生成缓存</strong></td>
+<td>—</td>
+<td><strong>v2.1 新增</strong>，高频意图组合（车险报案+第一现场 SOP 等）提前生成话术缓存，命中 &lt; 100ms</td>
+</tr>
+<tr>
+<td><strong>模板兜底</strong></td>
+<td>—</td>
+<td><strong>v2.1 新增</strong>，LLM 失败/超时时，知识卡 + 模板话术仍可用，不阻塞坐席</td>
+</tr>
+</tbody>
+</table>
+<h3 id="112-环境准备清单">11.2 环境准备清单</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>环境/账号</th>
+<th>用途</th>
+<th>准备人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>阿里云企业账号（智能语音交互）</td>
+<td>FunASR API 调用（双通道配置）</td>
+<td>运维/负责人</td>
+</tr>
+<tr>
+<td>2</td>
+<td>阿里云企业账号（百炼平台）</td>
+<td>RAG 和 LLM 服务（含摘要能力）</td>
+<td>运维/负责人</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PostgreSQL 数据库</td>
+<td>数据存储</td>
+<td>开发者</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>RabbitMQ 容器</strong></td>
+<td><strong>异步任务队列</strong></td>
+<td>开发者</td>
+</tr>
+<tr>
+<td>5</td>
+<td>百炼控制台知识库</td>
+<td>上传测试文档</td>
+<td>开发者</td>
+</tr>
+<tr>
+<td>6</td>
+<td>测试录音文件</td>
+<td>Week 5 压测（双声道）</td>
+<td>测试人员</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-变更记录">11.3 变更记录</h3>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>日期</th>
+<th>变更摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1.0</td>
+<td>2026-08-xx</td>
+<td>初版设计文档</td>
+</tr>
+<tr>
+<td><strong>v2.0</strong></td>
+<td><strong>2026-08-20</strong></td>
+<td><strong>摘要 P0 化 / 双声道 / RabbitMQ 必选 / 砍 pgvector 与锦上添花项 / 补测试矩阵 / 调整 5 周排期</strong></td>
+</tr>
+<tr>
+<td><strong>v2.1</strong></td>
+<td><strong>2026-08-27</strong></td>
+<td><strong>性能指标分层 T0~T3（满足坐席 1-2s 体感延迟）/ 分级流式输出策略 / 知识卡与话术分工 / 预生成缓存 / 新增 3 条 Open Question（检索模式、模型选型、高频意图模板清单）</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>完整修订对照见 <code>design-v2-changelog.md</code>。</p>
+</blockquote>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "id": "scenario_022",
+  "name": "VIP 增值服务咨询",
+  "category": "通用",
+  "intent_id": "INT-GEN-026",
+  "customer_profile": {
+    "name": "曹先生",
+    "phone": "13900000022",
+    "persona": "通用客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10022,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_022",
+    "skill_group": "VIP 服务",
+    "expected_intent": "VIP 增值服务咨询",
+    "expected_priority": "P2"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我买了重疾险，听说能预约专家门诊，怎么用？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，重疾险通常包含专家门诊预约服务。您可以通过 APP『VIP 服务』或拨打 VIP 专线预约。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "每年能用几次？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "通常每保单年度有 2-3 次专家门诊预约，具体看您的产品条款。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "能预约三甲医院的专家吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "可以的，我们覆盖全国主要三甲医院的专家。请问您需要什么科室？",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "肿瘤科。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "好的，请提供您的保单号和就诊需求，我帮您预约。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "VIP 增值服务",
+    "intent_confidence_min": 0.85,
+    "knowledge_cards_titles": [
+      "VIP 增值服务清单"
+    ],
+    "suggested_reply_contains": [
+      "不同产品",
+      "服务不同",
+      "常见的有",
+      "电话健康"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

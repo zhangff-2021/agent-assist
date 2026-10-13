@@ -1,0 +1,83 @@
+{
+  "id": "scenario_004",
+  "name": "重疾险理赔咨询（甲状腺癌）",
+  "category": "医疗险",
+  "intent_id": "INT-HEALTH-009",
+  "customer_profile": {
+    "name": "刘女士",
+    "phone": "13600000004",
+    "persona": "40岁女性，投保重疾险 5 年，刚确诊甲状腺癌，焦虑",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10089,
+    "name": "周客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_004",
+    "skill_group": "健康险理赔",
+    "expected_intent": "重疾险理赔咨询",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我刚查出来甲状腺癌，重疾险能赔吗？",
+      "pause_after_ms": 700
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，刘女士，甲状腺癌属于恶性肿瘤，在绝大多数重疾险的保障范围内。请您先不要太担心，把具体情况告诉我，我帮您办理理赔。",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "我买的是 XX 重疾险，保额 30 万，交了 5 年。需要什么材料？多久能赔？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "需要的材料有：病理诊断报告、住院病历、身份证、保单。材料齐全后，我们会在 30 天内核定，按您购买的保额 30 万一次性赔付。",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "后续保费还要交吗？",
+      "pause_after_ms": 500
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "您这款产品包含保费豁免责任，确诊后可以免交后续保费，保障继续有效。",
+      "pause_after_ms": 500
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "重疾险理赔咨询",
+    "intent_confidence_min": 0.92,
+    "knowledge_cards_titles": ["XX 重疾险条款要点", "重大疾病定义规范"],
+    "suggested_reply_contains": ["甲状腺癌", "恶性肿瘤", "30万", "30天", "豁免"],
+    "tone_expected": "专业+共情，给准确信息缓解焦虑"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": "高优模板——客户刚确诊焦虑，话术需专业安抚。"
+}

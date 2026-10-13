@@ -1,0 +1,289 @@
+{
+  "generated_at": "2026-08-28T10:31:44.893935",
+  "total": 39,
+  "by_category": {
+    "通用": 15,
+    "车险": 9,
+    "医疗险": 7,
+    "寿险": 8
+  },
+  "by_priority": {
+    "P1": 1,
+    "P0": 38
+  },
+  "docs": [
+    {
+      "id": "KB-001",
+      "title": "犹豫期退保操作指引",
+      "category": "通用",
+      "priority": "P1",
+      "file": "KB-001_犹豫期退保操作指引.md"
+    },
+    {
+      "id": "KB-002",
+      "title": "车险第一现场报案标准 SOP",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-002_车险第一现场报案标准 SOP.md"
+    },
+    {
+      "id": "KB-003",
+      "title": "道路交通事故处理流程",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-003_道路交通事故处理流程.md"
+    },
+    {
+      "id": "KB-004",
+      "title": "车险理赔时效说明",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-004_车险理赔时效说明.md"
+    },
+    {
+      "id": "KB-005",
+      "title": "理赔查询标准话术",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-005_理赔查询标准话术.md"
+    },
+    {
+      "id": "KB-006",
+      "title": "车险不计免赔/玻璃险等附加险条款解释",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-006_车险不计免赔_玻璃险等附加险条款解释.md"
+    },
+    {
+      "id": "KB-007",
+      "title": "车险续保规则",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-007_车险续保规则.md"
+    },
+    {
+      "id": "KB-008",
+      "title": "车险出险次数与保费关系",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-008_车险出险次数与保费关系.md"
+    },
+    {
+      "id": "KB-009",
+      "title": "医疗险理赔材料清单",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-009_医疗险理赔材料清单.md"
+    },
+    {
+      "id": "KB-010",
+      "title": "医疗险报销范围与比例",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-010_医疗险报销范围与比例.md"
+    },
+    {
+      "id": "KB-011",
+      "title": "医疗险既往症认定",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-011_医疗险既往症认定.md"
+    },
+    {
+      "id": "KB-012",
+      "title": "重疾险理赔条件",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-012_重疾险理赔条件.md"
+    },
+    {
+      "id": "KB-013",
+      "title": "医疗险续保规则",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-013_医疗险续保规则.md"
+    },
+    {
+      "id": "KB-014",
+      "title": "寿险身故理赔 SOP",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-014_寿险身故理赔 SOP.md"
+    },
+    {
+      "id": "KB-015",
+      "title": "保单贷款操作指引",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-015_保单贷款操作指引.md"
+    },
+    {
+      "id": "KB-016",
+      "title": "受益人变更操作",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-016_受益人变更操作.md"
+    },
+    {
+      "id": "KB-017",
+      "title": "寿险减额交清操作",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-017_寿险减额交清操作.md"
+    },
+    {
+      "id": "KB-018",
+      "title": "寿险/分红险退保",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-018_寿险_分红险退保.md"
+    },
+    {
+      "id": "KB-019",
+      "title": "保单信息查询",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-019_保单信息查询.md"
+    },
+    {
+      "id": "KB-020",
+      "title": "保单信息变更操作",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-020_保单信息变更操作.md"
+    },
+    {
+      "id": "KB-021",
+      "title": "犹豫期退保（通用）",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-021_犹豫期退保（通用）.md"
+    },
+    {
+      "id": "KB-022",
+      "title": "投诉处理 SOP",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-022_投诉处理 SOP.md"
+    },
+    {
+      "id": "KB-023",
+      "title": "发票/收据补发",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-023_发票_收据补发.md"
+    },
+    {
+      "id": "KB-024",
+      "title": "续期缴费提醒与失败处理",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-024_续期缴费提醒与失败处理.md"
+    },
+    {
+      "id": "KB-025",
+      "title": "保全业务综合咨询",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-025_保全业务综合咨询.md"
+    },
+    {
+      "id": "KB-026",
+      "title": "VIP 增值服务咨询",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-026_VIP 增值服务咨询.md"
+    },
+    {
+      "id": "KB-027",
+      "title": "新投保产品介绍",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-027_新投保产品介绍.md"
+    },
+    {
+      "id": "KB-028",
+      "title": "紧急救援服务",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-028_紧急救援服务.md"
+    },
+    {
+      "id": "KB-029",
+      "title": "犹豫期退保（寿险/分红险）",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-029_犹豫期退保（寿险_分红险）.md"
+    },
+    {
+      "id": "KB-030",
+      "title": "车辆过户保单变更",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-030_车辆过户保单变更.md"
+    },
+    {
+      "id": "KB-031",
+      "title": "车险出险后流程咨询",
+      "category": "车险",
+      "priority": "P0",
+      "file": "KB-031_车险出险后流程咨询.md"
+    },
+    {
+      "id": "KB-032",
+      "title": "医疗险外购药报销",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-032_医疗险外购药报销.md"
+    },
+    {
+      "id": "KB-033",
+      "title": "医疗险垫付服务",
+      "category": "医疗险",
+      "priority": "P0",
+      "file": "KB-033_医疗险垫付服务.md"
+    },
+    {
+      "id": "KB-034",
+      "title": "续期缴费宽限期",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-034_续期缴费宽限期.md"
+    },
+    {
+      "id": "KB-035",
+      "title": "保单贷款逾期处理",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-035_保单贷款逾期处理.md"
+    },
+    {
+      "id": "KB-036",
+      "title": "分红险红利领取方式",
+      "category": "寿险",
+      "priority": "P0",
+      "file": "KB-036_分红险红利领取方式.md"
+    },
+    {
+      "id": "KB-037",
+      "title": "保单复效申请",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-037_保单复效申请.md"
+    },
+    {
+      "id": "KB-038",
+      "title": "理赔争议处理",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-038_理赔争议处理.md"
+    },
+    {
+      "id": "KB-039",
+      "title": "代理人佣金查询",
+      "category": "通用",
+      "priority": "P0",
+      "file": "KB-039_代理人佣金查询.md"
+    }
+  ]
+}

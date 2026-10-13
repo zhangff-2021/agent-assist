@@ -1,0 +1,83 @@
+{
+  "id": "scenario_003",
+  "name": "退保挽留（分红险）",
+  "category": "寿险",
+  "intent_id": "INT-LIFE-018",
+  "customer_profile": {
+    "name": "陈先生",
+    "phone": "13700000003",
+    "persona": "45岁男性，分红险客户 3 年，对收益不满意，情绪激动",
+    "voice": "longanyang",
+    "speech_rate": 1.05
+  },
+  "agent_profile": {
+    "id": 10088,
+    "name": "王客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_003",
+    "skill_group": "寿险保全",
+    "expected_intent": "保单退保申请",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我觉得你们这个分红险太坑了，根本赚不到钱，我要退保！",
+      "pause_after_ms": 1000
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "先生，非常理解您的心情。请问这份保单是您本人投保的吗？目前是出于什么原因想退保呢？",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "是我自己买的，交了 3 年了，每年 1 万，但收益比银行理财还低，太亏了！",
+      "pause_after_ms": 700
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "非常理解您的想法。不过需要提醒您，目前您的保单已经过了犹豫期，现在退保只能退还现金价值，会有一定的经济损失。这份保单其实还为您提供了长期的保障，您看要不要先保留着？",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "那我交了 3 万，现在能退多少？",
+      "pause_after_ms": 500
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "我帮您查询一下，3 年的分红险现金价值大概在 2 万 5 左右。您可以考虑减额交清或保单贷款的方式，降低损失。",
+      "pause_after_ms": 500
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "保单退保申请",
+    "intent_confidence_min": 0.90,
+    "knowledge_cards_titles": ["保单退保规则与挽留话术指引"],
+    "suggested_reply_contains": ["理解", "现金价值", "犹豫期", "减额", "保单贷款"],
+    "tone_expected": "共情+挽留，承认情绪+给替代方案"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": "v2.1 设计文档 BT-03 测试用例。客户有强烈负面情绪，话术需先共情再挽留。"
+}

@@ -1,0 +1,102 @@
+{
+  "id": "scenario_027",
+  "name": "车险出险后流程咨询",
+  "category": "车险",
+  "intent_id": "INT-CAR-031",
+  "customer_profile": {
+    "name": "黄先生",
+    "phone": "13900000027",
+    "persona": "车险客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10027,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_027",
+    "skill_group": "车险咨询",
+    "expected_intent": "车险出险后流程咨询",
+    "expected_priority": "P1"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我刚发生轻微剐蹭，要走保险吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，剐蹭损失在 1000 元以内通常不建议走保险（会影响明年保费）。请问损失大概多少？",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "目测 800 左右。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "建议您先拍照留证，不走保险，明年保费能省一些。如果损失较大，请 48 小时内报案。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "那报案流程是怎样的？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "1. 拍照留证；2. 48 小时内报案（APP/客服/柜台）；3. 查勘员 30 分钟内联系；4. 修车提交材料；5. 赔款 10 个工作日内到账。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "好的，我先自己处理，谢谢。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "不客气，注意安全。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "出险流程咨询",
+    "intent_confidence_min": 0.87,
+    "knowledge_cards_titles": [
+      "车险出险流程"
+    ],
+    "suggested_reply_contains": [
+      "确保安全",
+      "报警",
+      "救护",
+      "如有伤亡"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

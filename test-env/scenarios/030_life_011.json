@@ -1,0 +1,91 @@
+{
+    "intent_id":  "INT-LIFE-011",
+    "agent_profile":  {
+                          "voice":  "longanyue",
+                          "name":  "客服",
+                          "id":  10011,
+                          "speech_rate":  1
+                      },
+    "id":  "scenario_030",
+    "performance_targets":  {
+                                "rag_suggested_reply_first_token_ms":  1500,
+                                "rag_knowledge_card_ms":  500,
+                                "asr_first_token_ms":  800,
+                                "asr_full_text_ms":  1500
+                            },
+    "customer_profile":  {
+                             "voice":  "longxiaocheng",
+                             "name":  "家属",
+                             "speech_rate":  0.9,
+                             "phone":  "13800000011",
+                             "persona":  "投保人家属，刚失去亲人，情绪悲伤"
+                         },
+    "category":  "寿险",
+    "scenario_setup":  {
+                           "skill_group":  "寿险理赔",
+                           "expected_intent":  "寿险身故理赔",
+                           "call_id":  "call_20260827_030",
+                           "expected_priority":  "P0"
+                       },
+    "turns":  [
+                  {
+                      "speaker":  "customer",
+                      "turn_id":  1,
+                      "text":  "我父亲上周过世了，他有一份寿险，能理赔吗？需要什么材料？",
+                      "pause_after_ms":  800
+                  },
+                  {
+                      "speaker":  "agent",
+                      "turn_id":  2,
+                      "text":  "您好，非常理解您的心情，请节哀。身故理赔需要提供死亡证明、火化证、户籍注销证明、受益人身份证明、关系证明。",
+                      "pause_after_ms":  700
+                  },
+                  {
+                      "speaker":  "customer",
+                      "turn_id":  3,
+                      "text":  "我父亲是交通事故身故的，需要额外的证明吗？",
+                      "pause_after_ms":  500
+                  },
+                  {
+                      "speaker":  "agent",
+                      "turn_id":  4,
+                      "text":  "需要交通事故认定书或法院判决书。请您准备好材料后联系我，我会协助您办理理赔。",
+                      "pause_after_ms":  800
+                  },
+                  {
+                      "speaker":  "customer",
+                      "turn_id":  5,
+                      "text":  "赔款多久能到？",
+                      "pause_after_ms":  400
+                  },
+                  {
+                      "speaker":  "agent",
+                      "turn_id":  6,
+                      "text":  "材料齐全后我们会在 5 个工作日内核定，赔款打入受益人您指定的银行账户。",
+                      "pause_after_ms":  500
+                  }
+              ],
+    "name":  "寿险身故理赔（家属）",
+    "tts_config":  {
+                       "sample_rate":  16000,
+                       "format":  "wav",
+                       "model":  "cosyvoice-v3-flash",
+                       "channels":  1
+                   },
+    "expected_assist":  {
+                            "suggested_reply_contains":  [
+                                                             "节哀",
+                                                             "死亡证明",
+                                                             "火化证",
+                                                             "5个工作日"
+                                                         ],
+                            "intent_after_turn_1":  "寿险身故理赔",
+                            "intent_confidence_min":  0.95,
+                            "knowledge_cards_titles":  [
+                                                           "寿险身故理赔材料清单",
+                                                           "受益人指定规则"
+                                                       ],
+                            "tone_expected":  "共情+专业，引导家属提供材料"
+                        },
+    "notes":  "高优模板——客户情绪悲伤，话术需先共情再专业指导"
+}

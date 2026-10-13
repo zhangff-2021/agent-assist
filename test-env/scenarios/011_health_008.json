@@ -1,0 +1,102 @@
+{
+  "id": "scenario_011",
+  "name": "医疗险既往症认定",
+  "category": "医疗险",
+  "intent_id": "INT-HEALTH-008",
+  "customer_profile": {
+    "name": "何女士",
+    "phone": "13900000011",
+    "persona": "医疗险客户",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10011,
+    "name": "客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_011",
+    "skill_group": "医疗险核保",
+    "expected_intent": "医疗险既往症认定",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我投保前有高血压，投保后因高血压住院能赔吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，投保前已确诊的疾病通常属于既往症，投保后因此疾病产生的医疗费用不在理赔范围内。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "那如果是投保后新发生的疾病呢？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "投保后新发生的疾病，与既往症无关，可以正常理赔。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "我当时没告知，会不会影响？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "投保时未如实告知可能影响理赔，建议您查看保单的健康告知条款。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "好的，谢谢提醒。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "不客气，建议您日后投保时务必如实告知，避免理赔纠纷。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "医疗险既往症",
+    "intent_confidence_min": 0.89,
+    "knowledge_cards_titles": [
+      "医疗险既往症免责说明"
+    ],
+    "suggested_reply_contains": [
+      "投保前已",
+      "确诊的疾",
+      "通常属于",
+      "既往症"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

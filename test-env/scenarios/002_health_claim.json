@@ -1,0 +1,83 @@
+{
+  "id": "scenario_002",
+  "name": "健康险理赔咨询（微创手术）",
+  "category": "医疗险",
+  "intent_id": "INT-HEALTH-006",
+  "customer_profile": {
+    "name": "王女士",
+    "phone": "13900000002",
+    "persona": "35岁女性，投保百万医疗险，刚出院，想了解理赔流程",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10087,
+    "name": "陈客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_002",
+    "skill_group": "健康险理赔",
+    "expected_intent": "医疗险理赔咨询",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "你好，我上个月做了个微创手术，现在出院了，你们这个百万医疗险能报销吗？",
+      "pause_after_ms": 700
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，王女士，请问您购买的是哪款百万医疗险？投保时是否做过健康告知？",
+      "pause_after_ms": 500
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "是去年买的 XX 百万医疗险，当时都正常告知了，没有既往症。需要交什么材料？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "好的，您这种情况通常是可以报销的。需要准备的材料有：出院小结、病理报告、发票原件、费用明细清单。资料齐全后，我们会在 5 个工作日内完成审核打款。",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "好的，那发票原件交了还能拿回来吗？",
+      "pause_after_ms": 500
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "发票原件需要留存归档，您可以提前复印一份留底。如果以后还需要报销，可以通过 APP 上传电子版。",
+      "pause_after_ms": 500
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "医疗险理赔咨询",
+    "intent_confidence_min": 0.90,
+    "knowledge_cards_titles": ["XX 百万医疗险理赔材料清单及免责条款"],
+    "suggested_reply_contains": ["出院小结", "病理报告", "发票", "5个工作日"],
+    "tone_expected": "专业清晰，给出明确清单"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": "v2.1 设计文档 BT-02 测试用例。涉及专业术语和材料清单，话术需准确。"
+}

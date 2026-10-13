@@ -1,0 +1,102 @@
+{
+  "id": "scenario_024",
+  "name": "紧急救援服务",
+  "category": "通用",
+  "intent_id": "INT-GEN-028",
+  "customer_profile": {
+    "name": "曾先生",
+    "phone": "13900000024",
+    "persona": "通用客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10024,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_024",
+    "skill_group": "车险服务",
+    "expected_intent": "紧急救援服务",
+    "expected_priority": "P1"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我在高速上抛锚了，能拖车吗？救援电话多少？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，车险通常包含 100 公里内免费道路救援。请您先撤离到安全位置，然后拨打救援电话。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "救援电话多少？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "车险保单背面或 APP 内『我的服务』可以查到。您也可以告诉我保单号我帮您查。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "保单号 C11111。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "好的，您拨打 955XX 转 9 即可。您当前在哪个高速？",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "京港澳高速出京方向。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "好的，已经为您登记，救援 30 分钟内到。请注意安全。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "紧急救援",
+    "intent_confidence_min": 0.94,
+    "knowledge_cards_titles": [
+      "紧急救援服务说明"
+    ],
+    "suggested_reply_contains": [
+      "车险通常",
+      "包含免费",
+      "道路救援",
+      "拖车"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

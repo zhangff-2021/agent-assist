@@ -1,0 +1,102 @@
+{
+  "id": "scenario_026",
+  "name": "车辆过户保单变更",
+  "category": "车险",
+  "intent_id": "INT-CAR-030",
+  "customer_profile": {
+    "name": "林女士",
+    "phone": "13900000026",
+    "persona": "车险客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10026,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_026",
+    "skill_group": "车险保全",
+    "expected_intent": "车辆过户保单变更",
+    "expected_priority": "P1"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我车卖了，买家问保险怎么处理？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，可以选两种方式：1. 您退保，按未到期天数比例退保费；2. 保单转让给新车主，需双方身份证和过户证明。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "哪种比较简单？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "通常建议退保，比较简单。3-5 个工作日办完。请您先完成二手车交易过户。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "退保大概能退多少？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "我帮您查询一下您的保单信息，需要提供您的车牌号。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "京 D99999。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "好的，查询后我给您回电告知具体退保金额。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "车辆过户保单",
+    "intent_confidence_min": 0.89,
+    "knowledge_cards_titles": [
+      "车辆过户保单处理规则"
+    ],
+    "suggested_reply_contains": [
+      "退保",
+      "原车主退",
+      "拿回未到",
+      "期保费"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

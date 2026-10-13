@@ -1,0 +1,102 @@
+{
+  "id": "scenario_012",
+  "name": "医疗险续保",
+  "category": "医疗险",
+  "intent_id": "INT-HEALTH-010",
+  "customer_profile": {
+    "name": "高先生",
+    "phone": "13900000012",
+    "persona": "医疗险客户",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10012,
+    "name": "客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_012",
+    "skill_group": "医疗险续保",
+    "expected_intent": "医疗险续保",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "今年理赔过几次，明年还能续保百万医疗吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，如果您购买的是保证续保期内产品（如 15 年或 20 年保证续保），即使理赔过也无需健康告知，可以正常续保。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "怎么看是不是保证续保？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "您可以查看保单条款中『保证续保』相关条款，或者告诉我您的产品名称，我帮您查询。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "是 XX 百万医疗险。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "请稍等，我帮您查询。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "好的。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "您好，我帮您查询了，您这款是 20 年保证续保，续保没有问题。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "医疗险续保",
+    "intent_confidence_min": 0.88,
+    "knowledge_cards_titles": [
+      "百万医疗险续保规则"
+    ],
+    "suggested_reply_contains": [
+      "保证续保",
+      "产品",
+      "通常",
+      "续保无需"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

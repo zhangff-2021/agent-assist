@@ -1,0 +1,102 @@
+{
+  "id": "scenario_013",
+  "name": "保单贷款",
+  "category": "寿险",
+  "intent_id": "INT-LIFE-012",
+  "customer_profile": {
+    "name": "罗女士",
+    "phone": "13900000013",
+    "persona": "寿险客户",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10013,
+    "name": "客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_013",
+    "skill_group": "寿险保全",
+    "expected_intent": "保单贷款",
+    "expected_priority": "P1"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我的寿险交了 5 年了，现金价值有 20 万，能贷款吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，可以办理保单贷款。贷款额度通常为现金价值的 70-80%，利率按公司规定。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "贷款会影响保险效力吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "贷款期间保单效力不受影响，但需按期付息。若未还本息超过现金价值，保单会失效。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "那我能贷多少？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "请提供您的保单号，我帮您查询具体可贷额度。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "保单号是 L88888。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "好的，查询后给您回电告知具体金额。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "保单贷款",
+    "intent_confidence_min": 0.92,
+    "knowledge_cards_titles": [
+      "保单贷款规则"
+    ],
+    "suggested_reply_contains": [
+      "贷款额度",
+      "通常为现",
+      "金价值的",
+      "利率按保"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

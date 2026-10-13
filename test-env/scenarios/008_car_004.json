@@ -1,0 +1,90 @@
+{
+  "id": "scenario_008",
+  "name": "车险续保咨询",
+  "category": "车险",
+  "intent_id": "INT-CAR-004",
+  "customer_profile": {
+    "name": "朱先生",
+    "phone": "13900000008",
+    "persona": "车险客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10008,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_008",
+    "skill_group": "车险续保",
+    "expected_intent": "车险续保咨询",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我的车险下个月就到期了，今年续保保费会比去年贵吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，续保保费与您去年的出险次数、驾龄、车辆使用性质等因素相关。请问您去年出了几次险？",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "去年出过一次剐蹭，小事故。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "1 次出险通常不影响保费系数。建议您提前 30-60 天办理续保，可以提供车牌号我帮您查询具体保费。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "好的，我的车牌是京 C67890。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "好的，我帮您查询后给您回电，请保持电话畅通。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "车险续保咨询",
+    "intent_confidence_min": 0.9,
+    "knowledge_cards_titles": [
+      "车险续保规则"
+    ],
+    "suggested_reply_contains": [
+      "续保保费",
+      "与您去年",
+      "的出险情",
+      "车辆使用"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

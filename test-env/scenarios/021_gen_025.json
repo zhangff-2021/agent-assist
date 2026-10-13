@@ -1,0 +1,102 @@
+{
+  "id": "scenario_021",
+  "name": "保全业务咨询（综合）",
+  "category": "通用",
+  "intent_id": "INT-GEN-025",
+  "customer_profile": {
+    "name": "邓女士",
+    "phone": "13900000021",
+    "persona": "通用客户",
+    "voice": "longanyang",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10021,
+    "name": "客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_021",
+    "skill_group": "保单保全",
+    "expected_intent": "保全业务咨询（综合）",
+    "expected_priority": "P1"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "我的重疾险保额 30 万太低了，能加到 50 万吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，您可以申请加保，但需要重新进行健康告知，并按新保额补缴保费差额。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "加保需要体检吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "看您的年龄和健康状况，一般超过一定保额需要体检。请提供您的保单号。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "保单号 H77777。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "好的，我帮您查询加保规则和体检要求。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "麻烦尽快。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "好的，今天给您回电。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "保全业务咨询",
+    "intent_confidence_min": 0.82,
+    "knowledge_cards_titles": [
+      "保全业务总览"
+    ],
+    "suggested_reply_contains": [
+      "保全业务",
+      "包括",
+      "加保",
+      "减保"
+    ],
+    "tone_expected": "专业清晰"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": ""
+}

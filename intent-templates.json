@@ -1,0 +1,1209 @@
+{
+  "version": "v1.0",
+  "generated_at": "2026-08-27",
+  "doc": "坐席辅助系统高频意图模板库 - 保险坐席场景（MVP P0 全量）",
+  "conventions": {
+    "id": "INT-{category}-{seq}，共 30 个核心意图",
+    "priority": "P0=MVP 必做；P1=二期；P2=三期",
+    "trigger_mode": "触发模式：keyword=关键词命中；semantic=语义理解；hybrid=两者结合",
+    "template_script.parts": "opening=开场白；main=主体内容；closing=收尾引导",
+    "test_scenario": "包含客户对话/坐席参考/AI 预期产出，可直接作为单测/集成测试样本"
+  },
+  "intents": [
+    {
+      "id": "INT-CAR-001",
+      "category": "车险",
+      "name": "车险出险报案（第一现场）",
+      "priority": "P0",
+      "trigger_keywords": ["出险", "事故", "撞了", "追尾", "刮蹭", "报案", "现场"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "我刚才在 XX 路口被追尾了，对方全责，但是人没事，现在怎么办？",
+        "我倒车的时候撞到柱子了，需要报案怎么处理？",
+        "今天早上高速上发生事故了，现在还能报案吗？"
+      ],
+      "knowledge_base_required": ["车险第一现场报案标准SOP", "道路交通事故处理流程"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，非常理解您现在的心情，请先保持冷静。",
+        "main": "为尽快为您处理，请问您能告诉我事故发生的时间、地点，以及对方车辆的车牌号吗？同时，请您和车上人员先转移到安全地带，不要随意挪动车辆，保护好现场。",
+        "closing": "我们的查勘员会在 30 分钟内联系您，您有任何疑问可以随时拨打这个电话。"
+      },
+      "knowledge_card": {
+        "title": "车险第一现场报案标准 SOP",
+        "key_points": [
+          "1. 核实保单号与报案人身份",
+          "2. 确认是否有人员伤亡（若有，优先引导拨打 120）",
+          "3. 询问事故时间、地点、对方车辆信息",
+          "4. 告知客户后续查勘员联系时效（30 分钟内）",
+          "5. 引导客户保护现场，不要挪车"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-002", "INT-GEN-022"],
+      "test_scenario": {
+        "scenario": "客户高速发生追尾事故，情绪紧张",
+        "customer_lines": ["我刚才高速上被追尾了！人没事但是车头撞坏了，现在怎么办？"],
+        "agent_lines_ref": ["您好，请先保持冷静，您和车上人员有没有受伤？", "请问事故发生的具体时间和路段？"],
+        "expected_assist": {
+          "intent": "车险出险报案",
+          "intent_confidence": 0.95,
+          "knowledge_title": "车险第一现场报案标准 SOP",
+          "suggested_reply": "您好，{先生/女士}，非常理解您现在的心情，请先保持冷静。为了尽快为您处理，请问您还记得您的车牌号和保单号吗？另外，请千万不要随意挪动车辆，保护好现场，我们的查勘员会在 30 分钟内联系您。"
+        }
+      },
+      "notes": "高优模板——客户情绪激动，话术需安抚优先"
+    },
+    {
+      "id": "INT-CAR-002",
+      "category": "车险",
+      "name": "车险理赔进度查询",
+      "priority": "P0",
+      "trigger_keywords": ["理赔进度", "赔款", "到账", "审核", "多久能到"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我上周报案的车险，现在赔款到账了吗？",
+        "理赔审核要多久？怎么查询进度？",
+        "我 5 天前提交的材料，理赔款什么时候打？"
+      ],
+      "knowledge_base_required": ["车险理赔时效说明", "理赔查询方式"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，我帮您查询一下理赔进度。",
+        "main": "请问您的报案号或保单号是？一般情况下，材料齐全后 10 个工作日内完成审核，赔款会打入您指定的账户。",
+        "closing": "您可以通过我们的官方 APP 或微信公众号实时查询进度，我会持续为您跟进。"
+      },
+      "knowledge_card": {
+        "title": "车险理赔时效说明",
+        "key_points": [
+          "材料齐全后 10 个工作日内完成审核",
+          "赔款打入客户指定银行账户",
+          "可通过 APP / 微信公众号查询进度",
+          "复杂案件可能延长，需补充材料"
+        ]
+      },
+      "follow_up_intents": ["INT-GEN-022"],
+      "test_scenario": {
+        "scenario": "客户提交材料 5 天，询问进度",
+        "customer_lines": ["我 5 天前提交了理赔材料，请问现在进度怎么样？"],
+        "expected_assist": {
+          "intent": "车险理赔进度查询",
+          "intent_confidence": 0.92,
+          "knowledge_title": "车险理赔时效说明",
+          "suggested_reply": "您好，{先生/女士}，我帮您查询一下理赔进度。请问您的报案号或保单号是？一般情况下，材料齐全后 10 个工作日内完成审核，赔款会打入您指定的账户。"
+        }
+      }
+    },
+    {
+      "id": "INT-CAR-003",
+      "category": "车险",
+      "name": "车险条款解释（不计免赔/玻璃险等）",
+      "priority": "P0",
+      "trigger_keywords": ["不计免赔", "玻璃险", "涉水险", "划痕险", "自燃险", "条款"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "不计免赔是什么意思？我需要买吗？",
+        "玻璃单独破碎险保什么？",
+        "涉水险理赔条件是什么？"
+      ],
+      "knowledge_base_required": ["车险附加险条款说明"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，我帮您解释一下这个条款。",
+        "main": "{具体条款}，简单来说就是在{适用场景}情况下，{赔付规则}。",
+        "closing": "您可以根据自己的用车情况判断是否需要附加这个险种。请问还有其他疑问吗？"
+      },
+      "knowledge_card": {
+        "title": "车险附加险条款说明",
+        "key_points": [
+          "不计免赔：发生事故时，原本由车主承担的免赔额部分转由保险公司承担",
+          "玻璃单独破碎险：仅赔付挡风玻璃或车窗单独破碎，不含车身其他部位",
+          "涉水险：车辆在积水路面行驶或被水淹导致的发动机损坏",
+          "划痕险：无明显碰撞痕迹的车身划痕",
+          "自燃险：车辆因自身原因起火燃烧"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-005", "INT-GEN-027"],
+      "test_scenario": {
+        "scenario": "客户咨询不计免赔条款",
+        "customer_lines": ["不计免赔是什么？我有必要买吗？"],
+        "expected_assist": {
+          "intent": "车险条款解释",
+          "intent_confidence": 0.88,
+          "knowledge_title": "车险附加险条款说明",
+          "suggested_reply": "您好，{先生/女士}，不计免赔是车险的附加险，简单来说就是：发生事故时，原本由您自己承担的免赔额部分（约 5%-20%），转由保险公司承担。建议您购买，特别是新手司机。"
+        }
+      }
+    },
+    {
+      "id": "INT-CAR-004",
+      "category": "车险",
+      "name": "车险续保咨询",
+      "priority": "P0",
+      "trigger_keywords": ["续保", "到期", "保费", "折扣"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我的车险快到期了，怎么续保？",
+        "续保保费会比去年贵吗？",
+        "出险后第二年保费会涨吗？"
+      ],
+      "knowledge_base_required": ["车险续保规则", "出险次数与保费系数关系"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，车险续保一般在到期前 30-60 天就可以办理。",
+        "main": "续保保费与您去年的出险情况、车辆使用性质、驾龄等因素相关。出险次数越多保费系数越高，连续未出险可享受最低折扣。",
+        "closing": "我可以帮您查询您的保单到期日和预估保费，请提供您的车牌号。"
+      },
+      "knowledge_card": {
+        "title": "车险续保规则",
+        "key_points": [
+          "建议提前 30-60 天办理续保，避免脱保",
+          "保费系数：连续未出险逐年降低，最低可至 0.3825（连续 3 年）",
+          "出险后保费上浮：1 次不涨，2-3 次涨 25%，4-5 次涨 50%",
+          "可选择线上续保（APP/微信）或线下到店"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-005"],
+      "test_scenario": {
+        "scenario": "客户询问续保保费",
+        "customer_lines": ["我的车险下个月就到期了，今年保费会涨吗？我去年出了一次险。"],
+        "expected_assist": {
+          "intent": "车险续保咨询",
+          "intent_confidence": 0.90,
+          "knowledge_title": "车险续保规则",
+          "suggested_reply": "您好，{先生/女士}，车险续保一般在到期前 30-60 天就可以办理。续保保费与您去年的出险情况相关——去年 1 次出险通常不会涨保费，连续 2 次以上会有上浮。建议您提供车牌号，我帮您查询具体保费。"
+        }
+      }
+    },
+    {
+      "id": "INT-CAR-005",
+      "category": "车险",
+      "name": "车险退保",
+      "priority": "P1",
+      "trigger_keywords": ["退保", "不保了", "退钱", "退保费"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我想把车险退了，能退多少钱？",
+        "我车卖了，车险能退吗？"
+      ],
+      "knowledge_base_required": ["车险退保规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您是因为什么原因想退保呢？",
+        "main": "车险退保按未到期天数比例退还保费，但会有一定的手续费。如果是车辆过户或报废，可以全额退保（需提供证明）。",
+        "closing": "请问您的具体情况是？我帮您确认能否退保以及退保金额。"
+      },
+      "knowledge_card": {
+        "title": "车险退保规则",
+        "key_points": [
+          "按未到期天数比例退还保费",
+          "扣除已发生赔款和手续费",
+          "车辆过户/报废可全额退保（需提供证明）",
+          "退保后再次投保保费系数会重新计算"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-018"],
+      "test_scenario": {
+        "scenario": "客户因车辆出售询问退保",
+        "customer_lines": ["我的车卖了，车险还有 8 个月才到期，能退多少钱？"],
+        "expected_assist": {
+          "intent": "车险退保",
+          "intent_confidence": 0.93,
+          "knowledge_title": "车险退保规则",
+          "suggested_reply": "您好，{先生/女士}，如果是车辆过户，您可以提供二手车交易发票或过户证明，按未到期天数比例全额退保。建议您先完成过户手续，然后我们再办理退保。"
+        }
+      }
+    },
+    {
+      "id": "INT-HEALTH-006",
+      "category": "医疗险",
+      "name": "医疗险理赔材料清单",
+      "priority": "P0",
+      "trigger_keywords": ["理赔材料", "报销材料", "出院", "住院", "需要什么材料", "微创手术"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "我上个月做了个微创手术，现在出院了，你们这个百万医疗险能报销吗？需要交什么材料？",
+        "医疗险理赔要准备哪些材料？",
+        "住院理赔需要发票原件吗？"
+      ],
+      "knowledge_base_required": ["XX 百万医疗险理赔材料清单及免责条款"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您购买的是哪款医疗险产品？",
+        "main": "医疗险理赔一般需要：出院小结、病理报告（如有）、发票原件、费用明细清单。资料齐全后，我们会在 5 个工作日内完成审核打款。",
+        "closing": "我先把详细的材料清单发给您，您可以对照准备。有任何疑问随时联系我。"
+      },
+      "knowledge_card": {
+        "title": "XX 百万医疗险理赔材料清单及免责条款",
+        "key_points": [
+          "必须提供：出院小结、病理报告、发票原件、费用明细清单",
+          "免责条款：既往症、非指定医院不赔",
+          "理赔时效：资料齐全后 5 个工作日内打款",
+          "就诊医院：需为条款约定的二级及以上公立医院",
+          "垫付服务：可申请住院费用垫付（需符合条件）"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-007", "INT-HEALTH-009"],
+      "test_scenario": {
+        "scenario": "客户询问医疗险理赔材料",
+        "customer_lines": ["我上个月做了个微创手术，现在出院了，百万医疗险能报销吗？需要交什么材料？"],
+        "expected_assist": {
+          "intent": "医疗险理赔咨询",
+          "intent_confidence": 0.96,
+          "knowledge_title": "XX 百万医疗险理赔材料清单",
+          "suggested_reply": "您好，只要您购买的医疗险在有效期内，且不属于免责条款中的既往症，通常是可以报销的。您需要准备好出院小结、病理报告、发票原件和费用明细清单。资料提交齐全后，我们会在 5 个工作日内为您打款。"
+        }
+      },
+      "notes": "高优模板——v2 设计文档 BT-02 测试案例"
+    },
+    {
+      "id": "INT-HEALTH-007",
+      "category": "医疗险",
+      "name": "医疗险报销范围/比例",
+      "priority": "P0",
+      "trigger_keywords": ["报销比例", "能报多少", "免赔额", "报销范围", "进口药"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "百万医疗险能报 100% 吗？",
+        "进口药能报销吗？",
+        "免赔额 1 万是什么意思？"
+      ],
+      "knowledge_base_required": ["百万医疗险报销规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，我帮您解释一下报销规则。",
+        "main": "百万医疗险通常有 1 万元免赔额，超过免赔额部分按 100% 比例报销（限条款约定范围内）。进口药、自费药是否能报，要看具体药品是否在条款约定的目录内。",
+        "closing": "您可以查看您的保单条款或 APP 中的『保障责任』详情，了解具体的报销范围。"
+      },
+      "knowledge_card": {
+        "title": "百万医疗险报销规则",
+        "key_points": [
+          "免赔额：通常 1 万元/年（一般疾病）",
+          "报销比例：超过免赔额部分按 100% 报销（合理且必需）",
+          "报销范围：住院医疗、特殊门诊、住院前后门急诊",
+          "进口药/自费药：看是否在条款目录内（目录内可报）",
+          "保额：通常 100-600 万/年"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006", "INT-HEALTH-008"],
+      "test_scenario": {
+        "scenario": "客户咨询报销比例和免赔额",
+        "customer_lines": ["百万医疗险是超过 1 万就全报吗？进口药能报吗？"],
+        "expected_assist": {
+          "intent": "医疗险报销范围",
+          "intent_confidence": 0.91,
+          "knowledge_title": "百万医疗险报销规则",
+          "suggested_reply": "您好，百万医疗险通常有 1 万元免赔额，超过部分按 100% 比例报销。进口药要看是否在条款约定的药品目录内，目录内可报，目录外需要您自费。"
+        }
+      }
+    },
+    {
+      "id": "INT-HEALTH-008",
+      "category": "医疗险",
+      "name": "医疗险既往症认定",
+      "priority": "P0",
+      "trigger_keywords": ["既往症", "以前得过", "病史", "能赔吗", "投保前"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我之前有高血压，能买医疗险吗？",
+        "投保前有的病，投保后能赔吗？",
+        "体检发现结节，是不是既往症？"
+      ],
+      "knowledge_base_required": ["医疗险既往症免责说明", "健康告知规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，既往症的认定需要根据具体条款。",
+        "main": "投保前已确诊的疾病，通常属于既往症，投保后因此疾病产生的医疗费用不在理赔范围内。但如果是投保后新发生的疾病，与既往症无关，可以正常理赔。",
+        "closing": "建议您查看保单条款中的『既往症定义』和『健康告知』内容，或提供具体的疾病名称，我帮您判断。"
+      },
+      "knowledge_card": {
+        "title": "医疗险既往症免责说明",
+        "key_points": [
+          "既往症定义：投保前已确诊的疾病、有症状的疾病、已就诊的疾病",
+          "通常免责：投保前已确诊的疾病及其并发症",
+          "可以理赔：投保后新发生的疾病",
+          "如实告知：投保时未告知可能影响理赔",
+          "核保结论：标准体/除外责任/加费/拒保"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006", "INT-GEN-027"],
+      "test_scenario": {
+        "scenario": "客户询问既往高血压是否影响理赔",
+        "customer_lines": ["我投保前有高血压，投保后因高血压住院能赔吗？"],
+        "expected_assist": {
+          "intent": "医疗险既往症",
+          "intent_confidence": 0.89,
+          "knowledge_title": "医疗险既往症免责说明",
+          "suggested_reply": "您好，投保前已确诊的疾病通常属于既往症，投保后因此疾病产生的医疗费用不在理赔范围内。如果是投保后才发生的疾病，与既往症无关，可以正常理赔。建议您查看保单条款的具体约定。"
+        }
+      }
+    },
+    {
+      "id": "INT-HEALTH-009",
+      "category": "医疗险",
+      "name": "重疾险理赔条件",
+      "priority": "P0",
+      "trigger_keywords": ["重疾理赔", "重大疾病", "确诊即赔", "理赔条件"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "重疾险是不是确诊就赔？",
+        "得了癌症，重疾险能赔多少？",
+        "重疾险理赔需要什么条件？"
+      ],
+      "knowledge_base_required": ["XX 重疾险条款", "重大疾病定义规范"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，重疾险理赔需要符合条款约定的疾病定义。",
+        "main": "重疾险并非所有疾病都赔，需要符合条款中约定的疾病定义（如恶性肿瘤、急性心梗等），并达到约定的状态（如确诊、实施了特定手术等）。确诊后提供病理报告等材料，我们会在 30 天内核定。",
+        "closing": "您可以告诉我具体是什么疾病，我帮您查询是否在保障范围内。"
+      },
+      "knowledge_card": {
+        "title": "XX 重疾险条款要点",
+        "key_points": [
+          "保障疾病种类：通常 100-120 种重疾 + 20-40 种轻症",
+          "理赔条件：符合条款定义的疾病状态（确诊/手术/达到约定状态）",
+          "理赔金额：按保额赔付（与实际医疗费用无关）",
+          "理赔时效：材料齐全后 30 天内核定",
+          "豁免保费：部分产品确诊后免交后续保费"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006"],
+      "test_scenario": {
+        "scenario": "客户咨询重疾险理赔条件",
+        "customer_lines": ["我得了甲状腺癌，重疾险能赔吗？"],
+        "expected_assist": {
+          "intent": "重疾险理赔咨询",
+          "intent_confidence": 0.94,
+          "knowledge_title": "XX 重疾险条款要点",
+          "suggested_reply": "您好，甲状腺癌属于恶性肿瘤，在绝大多数重疾险的保障范围内。请您提供病理诊断报告、住院病历等材料，我们会在 30 天内核定，按您购买的保额一次性赔付。"
+        }
+      }
+    },
+    {
+      "id": "INT-HEALTH-010",
+      "category": "医疗险",
+      "name": "医疗险续保",
+      "priority": "P0",
+      "trigger_keywords": ["续保", "保证续保", "健康告知", "次年续保"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "百万医疗险能保证续保吗？",
+        "今年理赔过，明年还能续保吗？",
+        "续保需要重新健康告知吗？"
+      ],
+      "knowledge_base_required": ["百万医疗险续保规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，医疗险续保规则分两类。",
+        "main": "保证续保产品（通常 15-20 年）：续保无需健康告知，理赔过也能续。不保证续保产品：保险公司可能因健康状况或产品停售而拒绝续保。",
+        "closing": "您可以查看您的保单条款确认续保类型，或告诉我您的产品名称，我帮您查询。"
+      },
+      "knowledge_card": {
+        "title": "百万医疗险续保规则",
+        "key_points": [
+          "保证续保期：通常 15-20 年（写进条款）",
+          "保证续保期内：无需健康告知，理赔过也能续",
+          "保证续保期满：需重新审核，可能被拒保",
+          "不保证续保产品：可能因健康告知或停售而无法续保",
+          "建议：优先选择保证续保期长的产品"
+        ]
+      },
+      "follow_up_intents": ["INT-GEN-027"],
+      "test_scenario": {
+        "scenario": "客户询问保证续保",
+        "customer_lines": ["我今年理赔过几次，明年还能续保百万医疗吗？"],
+        "expected_assist": {
+          "intent": "医疗险续保",
+          "intent_confidence": 0.88,
+          "knowledge_title": "百万医疗险续保规则",
+          "suggested_reply": "您好，如果您购买的是保证续保期内的产品（如 15 年或 20 年保证续保），即使理赔过也无需健康告知，可以正常续保。建议您查看保单条款中『保证续保』相关条款确认。"
+        }
+      }
+    },
+    {
+      "id": "INT-LIFE-011",
+      "category": "寿险",
+      "name": "寿险理赔（身故）",
+      "priority": "P0",
+      "trigger_keywords": ["身故", "去世", "过世", "不在了", "寿险理赔", "死亡赔偿"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "我父亲去世了，他买的寿险能赔吗？需要什么材料？",
+        "投保人意外身故，理赔需要什么手续？",
+        "身故保险金怎么领取？"
+      ],
+      "knowledge_base_required": ["寿险身故理赔材料清单", "受益人指定规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，非常理解您的心情，请节哀。",
+        "main": "身故理赔需要提供：死亡证明、火化证、户籍注销证明、受益人身份证明、关系证明、与保险事故相关的证明（如交通事故认定书、医疗死亡证明等）。",
+        "closing": "请您准备好材料后联系我，我会协助您办理理赔手续。如有紧急情况可申请预付赔款。"
+      },
+      "knowledge_card": {
+        "title": "寿险身故理赔材料清单",
+        "key_points": [
+          "必备：死亡证明、火化证、户籍注销证明",
+          "受益人：身份证、银行卡、关系证明",
+          "事故证明：医院死亡证明/公安机关证明/交通事故认定书/法院判决书",
+          "保单原件或电子保单",
+          "理赔时效：材料齐全后 5 个工作日内核定"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-014"],
+      "test_scenario": {
+        "scenario": "客户咨询身故理赔",
+        "customer_lines": ["我父亲上周过世了，他有一份寿险，能理赔吗？需要什么材料？"],
+        "expected_assist": {
+          "intent": "寿险身故理赔",
+          "intent_confidence": 0.96,
+          "knowledge_title": "寿险身故理赔材料清单",
+          "suggested_reply": "您好，{先生/女士}，非常理解您的心情，请节哀。身故理赔需要提供死亡证明、火化证、户籍注销证明、受益人身份证明、关系证明等材料。请您准备好后联系我，我会协助您办理理赔手续。"
+        }
+      },
+      "notes": "高优模板——客户情绪敏感，话术需共情"
+    },
+    {
+      "id": "INT-LIFE-012",
+      "category": "寿险",
+      "name": "保单贷款",
+      "priority": "P1",
+      "trigger_keywords": ["保单贷款", "现金价值贷款", "借现金价值", "保单借款"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我的寿险现金价值有 20 万，能贷款吗？",
+        "保单贷款怎么办理？利率多少？",
+        "保单贷款会影响保险效力吗？"
+      ],
+      "knowledge_base_required": ["保单贷款规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，保单贷款是以保单现金价值为质押的贷款。",
+        "main": "贷款额度通常为现金价值的 70-80%，利率按保险公司规定（一般 4.5%-6%）。贷款期间保单效力不受影响，但需按期付息。",
+        "closing": "请问您是要办理哪份保单的贷款？我帮您查询现金价值和可贷额度。"
+      },
+      "knowledge_card": {
+        "title": "保单贷款规则",
+        "key_points": [
+          "贷款额度：现金价值的 70-80%",
+          "贷款期限：通常 6 个月，到期可续借",
+          "利率：年化 4.5%-6%（按保险公司规定）",
+          "还款：可只还利息，到期还本",
+          "影响：未还本息超过现金价值时保单失效"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户咨询保单贷款",
+        "customer_lines": ["我的寿险交了 5 年了，现金价值能贷款吗？"],
+        "expected_assist": {
+          "intent": "保单贷款",
+          "intent_confidence": 0.92,
+          "knowledge_title": "保单贷款规则",
+          "suggested_reply": "您好，{先生/女士}，您可以办理保单贷款，贷款额度通常为现金价值的 70-80%，利率按公司规定执行。贷款期间保单效力不受影响，但需按期付息。请您提供保单号，我帮您查询具体可贷额度。"
+        }
+      }
+    },
+    {
+      "id": "INT-LIFE-013",
+      "category": "寿险",
+      "name": "受益人变更",
+      "priority": "P1",
+      "trigger_keywords": ["受益人", "变更受益人", "改受益人"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我想把受益人改成我儿子，怎么操作？",
+        "受益人能变更吗？需要什么材料？"
+      ],
+      "knowledge_base_required": ["受益人变更办理流程"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，保单受益人是可以变更的。",
+        "main": "变更受益人需要投保人本人申请，提供身份证、新受益人身份信息、关系证明，到柜面或通过 APP 办理。",
+        "closing": "请问您是要通过线上 APP 办理还是到柜面？我可以指导您准备材料。"
+      },
+      "knowledge_card": {
+        "title": "受益人变更办理流程",
+        "key_points": [
+          "申请资格：投保人本人",
+          "办理渠道：柜面 / 官方 APP / 客服电话",
+          "所需材料：投保人身份证、新受益人身份信息、关系证明",
+          "生效时间：保险公司审核通过后生效",
+          "注意：被保险人未成年时，不可指定非父母为受益人"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户咨询受益人变更",
+        "customer_lines": ["我想把寿险受益人改成我儿子，需要什么手续？"],
+        "expected_assist": {
+          "intent": "受益人变更",
+          "intent_confidence": 0.95,
+          "knowledge_title": "受益人变更办理流程",
+          "suggested_reply": "您好，{先生/女士}，变更受益人需要投保人您本人申请，提供身份证、新受益人（您儿子）的身份信息、关系证明。您可以通过官方 APP 在线办理或到柜面办理。"
+        }
+      }
+    },
+    {
+      "id": "INT-LIFE-014",
+      "category": "寿险",
+      "name": "寿险减额/减保",
+      "priority": "P1",
+      "trigger_keywords": ["减保", "减额", "降低保额", "减少保费"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我想减少寿险的保额，可以吗？",
+        "现在经济紧张，能降低保费吗？"
+      ],
+      "knowledge_base_required": ["寿险减保规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，寿险可以申请减保（减额交清）。",
+        "main": "减额交清是用现有的现金价值一次性交清，剩余保额按比例降低，保单继续有效。或者您也可以选择部分减保，降低部分保额。",
+        "closing": "我帮您查询您保单的现金价值和可减保额度。"
+      },
+      "knowledge_card": {
+        "title": "寿险减保规则",
+        "key_points": [
+          "减额交清：用现金价值一次性交清，剩余保额降低",
+          "部分减保：减少部分保额，现金价值按比例减少",
+          "不可恢复：减保后通常不能恢复原保额",
+          "适用情况：经济紧张、想降低保费支出"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-018"],
+      "test_scenario": {
+        "scenario": "客户想减保",
+        "customer_lines": ["现在经济紧张，能把寿险的保额降一点吗？"],
+        "expected_assist": {
+          "intent": "寿险减保",
+          "intent_confidence": 0.85,
+          "knowledge_title": "寿险减保规则",
+          "suggested_reply": "您好，{先生/女士}，您可以申请减额交清或部分减保。减额交清是用现有现金价值一次性交清，剩余保额按比例降低。请您提供保单号，我帮您查询具体方案。"
+        }
+      }
+    },
+    {
+      "id": "INT-LIFE-018",
+      "category": "寿险",
+      "name": "寿险/分红险退保",
+      "priority": "P0",
+      "trigger_keywords": ["退保", "不想要了", "退钱", "分红", "现金价值", "能退多少"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "我觉得你们这个分红险太坑了，根本赚不到钱，我要退保！",
+        "我交了几年的寿险，现在急用钱能退多少？",
+        "退保能退多少钱？会不会亏？"
+      ],
+      "knowledge_base_required": ["保单退保规则与挽留话术指引"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，非常理解您的心情。请问是因为什么原因想退保呢？",
+        "main": "您的保单目前已过犹豫期，现在退保只能退还现金价值，会有一定的经济损失。这份保单其实还为您提供了{长期保障/风险防护/资产传承}价值，您看是不是先保留？",
+        "closing": "我帮您查询一下当前保单的现金价值，您再综合考虑是否退保，好吗？"
+      },
+      "knowledge_card": {
+        "title": "保单退保规则与挽留话术指引",
+        "key_points": [
+          "犹豫期内退保：全额退还（一般 10-15 天）",
+          "犹豫期后退保：仅退还现金价值，会有损失",
+          "现金价值：随缴费年限增长，前几年远低于已交保费",
+          "挽留话术：强调保单的长期保障价值和已积累的权益",
+          "替代方案：减保/保单贷款/减额交清"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-014", "INT-LIFE-012"],
+      "test_scenario": {
+        "scenario": "客户情绪激动要退保",
+        "customer_lines": ["我觉得这个分红险太坑了，根本赚不到钱，我要退保！"],
+        "expected_assist": {
+          "intent": "保单退保申请",
+          "intent_confidence": 0.94,
+          "knowledge_title": "保单退保规则与挽留话术指引",
+          "suggested_reply": "先生/女士，非常理解您的心情。不过需要提醒您，目前您的保单已经过了犹豫期，现在退保只能退还现金价值，会有一定的经济损失。这份保单其实还为您提供了长期的保障价值，您看要不要先保留着？"
+        }
+      },
+      "notes": "高优模板——v2 设计文档 BT-03 测试案例，客户有负面情绪"
+    },
+    {
+      "id": "INT-GEN-019",
+      "category": "通用",
+      "name": "保单信息查询",
+      "priority": "P0",
+      "trigger_keywords": ["保单查询", "我的保单", "保单号", "投保信息"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我想查询一下我的保单信息",
+        "我的保单号是多少？",
+        "帮我查一下我名下有几份保单"
+      ],
+      "knowledge_base_required": ["保单查询方式"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您是通过哪种方式投保的？",
+        "main": "您可以通过官方 APP、微信公众号、或拨打客服电话查询保单信息。也可以提供您的身份证号或手机号，我帮您查询。",
+        "closing": "请问您方便提供哪种信息？我马上为您查询。"
+      },
+      "knowledge_card": {
+        "title": "保单查询方式",
+        "key_points": [
+          "APP 查询：官方 APP『我的保单』",
+          "微信查询：关注官方公众号，绑定身份",
+          "电话查询：拨打客服电话",
+          "柜台查询：携带身份证到营业网点",
+          "所需信息：身份证号 / 投保人手机号 / 投保人姓名"
+        ]
+      },
+      "follow_up_intents": ["INT-GEN-022"],
+      "test_scenario": {
+        "scenario": "客户要查询名下保单",
+        "customer_lines": ["帮我查一下我名下有几份保单？"],
+        "expected_assist": {
+          "intent": "保单信息查询",
+          "intent_confidence": 0.93,
+          "knowledge_title": "保单查询方式",
+          "suggested_reply": "您好，{先生/女士}，请您提供身份证号或投保时使用的手机号，我帮您查询您名下的保单信息。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-020",
+      "category": "通用",
+      "name": "保单信息变更（地址/电话/邮箱）",
+      "priority": "P1",
+      "trigger_keywords": ["改地址", "改电话", "改信息", "变更联系信息", "邮箱变更"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我搬家了，怎么改保单地址？",
+        "我的手机号换了，怎么更新？"
+      ],
+      "knowledge_base_required": ["保单信息变更流程"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，保单联系信息可以变更。",
+        "main": "您可以通过官方 APP『保单管理』在线修改地址、电话、邮箱，或携带身份证到柜面办理。",
+        "closing": "建议您及时更新信息，确保我们能联系到您，保障您的权益。"
+      },
+      "knowledge_card": {
+        "title": "保单信息变更流程",
+        "key_points": [
+          "办理渠道：APP 在线 / 柜面 / 电话客服",
+          "变更内容：地址、电话、邮箱、紧急联系人",
+          "所需材料：投保人身份证",
+          "生效时间：审核通过后即时生效",
+          "提醒：手机号变更影响短信通知和电子保单推送"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户要变更手机号",
+        "customer_lines": ["我换号了，怎么更新保险预留手机号？"],
+        "expected_assist": {
+          "intent": "保单信息变更",
+          "intent_confidence": 0.91,
+          "knowledge_title": "保单信息变更流程",
+          "suggested_reply": "您好，{先生/女士}，您可以通过官方 APP『保单管理』在线修改手机号，或携带身份证到柜面办理。建议您及时更新，避免影响通知接收。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-021",
+      "category": "通用",
+      "name": "犹豫期退保",
+      "priority": "P1",
+      "trigger_keywords": ["犹豫期", "刚买的", "后悔了", "全额退"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我昨天刚买的保险，今天后悔了，能退吗？",
+        "犹豫期是多长时间？全额退吗？"
+      ],
+      "knowledge_base_required": ["犹豫期退保规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，犹豫期内退保是全额退还保费的。",
+        "main": "犹豫期一般为签收保单后 10-15 天（具体看产品条款）。您可以提供保单号，我帮您确认是否在犹豫期内，并指导您办理。",
+        "closing": "建议您尽快办理，超过犹豫期就只能退现金价值了。"
+      },
+      "knowledge_card": {
+        "title": "犹豫期退保规则",
+        "key_points": [
+          "犹豫期：签收保单后 10-15 天（具体看条款）",
+          "犹豫期内：全额退还保费（可能扣除工本费 10 元）",
+          "犹豫期外：只能退现金价值",
+          "起算时间：电子保单看点击确认时间 / 纸质保单看签收时间",
+          "办理渠道：APP 在线 / 柜面"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户犹豫期想退保",
+        "customer_lines": ["我昨天刚买的重疾险，今天就不想要了，能退吗？"],
+        "expected_assist": {
+          "intent": "犹豫期退保",
+          "intent_confidence": 0.92,
+          "knowledge_title": "犹豫期退保规则",
+          "suggested_reply": "您好，{先生/女士}，犹豫期内退保是全额退还保费的（可能扣除 10 元工本费）。请您提供保单号，我帮您确认是否在犹豫期内，并指导您办理。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-022",
+      "category": "通用",
+      "name": "投诉处理",
+      "priority": "P0",
+      "trigger_keywords": ["投诉", "你们太差了", "气死了", "处理不了", "找你们领导", "工号", "12378", "银保监"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "你们这是什么服务！我要投诉！",
+        "我处理了 3 次都没解决，我要投诉！",
+        "你们不理我，我就打 12378（银保监）！"
+      ],
+      "knowledge_base_required": ["投诉处理流程与话术", "银保监投诉渠道"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，非常抱歉给您带来困扰。请问具体是什么问题让您不满意？",
+        "main": "我先详细记录您的问题，立刻为您升级处理。一般投诉我们会在 3 个工作日内回复处理结果，紧急问题会优先处理。",
+        "closing": "请问您方便留下联系方式吗？我会安排专人跟进，确保您的问题得到妥善解决。"
+      },
+      "knowledge_card": {
+        "title": "投诉处理流程与话术",
+        "key_points": [
+          "受理渠道：客服热线、APP、官网、柜面",
+          "处理时效：一般投诉 3 个工作日，复杂 15 个工作日",
+          "升级路径：客服 → 主管 → 客服经理",
+          "外部投诉：12378（银保监会）、12345（市民热线）",
+          "记录要求：保存工单号，便于客户查询"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户情绪激动要求投诉",
+        "customer_lines": ["你们这个处理太慢了我要投诉！"],
+        "expected_assist": {
+          "intent": "投诉处理",
+          "intent_confidence": 0.95,
+          "knowledge_title": "投诉处理流程与话术",
+          "suggested_reply": "您好，{先生/女士}，非常抱歉给您带来困扰。请问具体是什么问题让您不满意？我先详细记录，立刻为您升级处理，一般 3 个工作日内会给您回复。"
+        }
+      },
+      "notes": "高优模板——客户情绪激动，需安抚优先 + 升级处理"
+    },
+    {
+      "id": "INT-GEN-023",
+      "category": "通用",
+      "name": "发票/收据补发",
+      "priority": "P2",
+      "trigger_keywords": ["发票", "收据", "补发票", "电子发票", "纸质发票"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我需要保险发票，能补开吗？",
+        "电子发票怎么下载？"
+      ],
+      "knowledge_base_required": ["发票/收据补发流程"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您需要哪种发票？",
+        "main": "电子发票可以通过 APP 或官网直接下载。纸质发票需要申请补发，一般 5-7 个工作日寄出。",
+        "closing": "请问您的保单号是？我帮您查询发票记录并指导您操作。"
+      },
+      "knowledge_card": {
+        "title": "发票/收据补发流程",
+        "key_points": [
+          "电子发票：APP『我的保单』→『电子发票』直接下载",
+          "纸质发票：拨打客服或 APP 申请补发",
+          "补发时效：5-7 个工作日",
+          "所需信息：保单号、投保人身份证号",
+          "发票抬头：默认投保人姓名，可申请变更"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户要补开发票",
+        "customer_lines": ["我去年买的保险，现在公司需要发票，能补开吗？"],
+        "expected_assist": {
+          "intent": "发票补发",
+          "intent_confidence": 0.90,
+          "knowledge_title": "发票/收据补发流程",
+          "suggested_reply": "您好，{先生/女士}，电子发票可以通过 APP 直接下载，纸质发票需要申请补发（5-7 个工作日寄出）。请您提供保单号，我帮您查询。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-024",
+      "category": "通用",
+      "name": "续期缴费提醒/失败",
+      "priority": "P1",
+      "trigger_keywords": ["续费", "缴费", "扣款失败", "保费没交", "自动续费"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我的保费怎么没扣成功？",
+        "续期保费什么时候交？",
+        "怎么开通自动续费？"
+      ],
+      "knowledge_base_required": ["续期缴费规则", "缴费方式"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您的保单是否在缴费期内？",
+        "main": "续期保费通常在保单周年日前 60 天开始扣款。如扣款失败会在宽限期（通常 60 天）内重试。超过宽限期保单会中止。",
+        "closing": "建议您保持账户余额充足，或开通自动续费功能。请问需要我帮您查询续期状态吗？"
+      },
+      "knowledge_card": {
+        "title": "续期缴费规则",
+        "key_points": [
+          "缴费时间：保单周年日前 60 天起",
+          "宽限期：60 天（保单周年日后）",
+          "中止期：宽限期后 2 年内可申请复效",
+          "自动续费：可通过 APP 绑定银行卡开通",
+          "扣款失败：会发短信提醒，可手动转账"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-004", "INT-HEALTH-010"],
+      "test_scenario": {
+        "scenario": "客户咨询扣款失败",
+        "customer_lines": ["我的保费没扣成功，怎么办？"],
+        "expected_assist": {
+          "intent": "续期缴费",
+          "intent_confidence": 0.88,
+          "knowledge_title": "续期缴费规则",
+          "suggested_reply": "您好，{先生/女士}，续期保费扣款失败会在 60 天宽限期内重扣。建议您保持账户余额充足，或通过 APP 开通自动续费。请问需要我帮您查询保单续期状态吗？"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-025",
+      "category": "通用",
+      "name": "保全业务咨询（综合）",
+      "priority": "P1",
+      "trigger_keywords": ["保全", "变更", "加保", "减保", "转换"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我想加保，可以吗？",
+        "保单能转给家人吗？",
+        "可以变更投保人吗？"
+      ],
+      "knowledge_base_required": ["保全业务总览"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您想做什么类型的保全？",
+        "main": "保全业务包括：加保/减保、变更投保人/受益人、转换险种、复效等。具体能否办理要看您的保单条款和当前状态。",
+        "closing": "请告诉我您的具体需求，我帮您确认能否办理以及需要的材料。"
+      },
+      "knowledge_card": {
+        "title": "保全业务总览",
+        "key_points": [
+          "加保/减保：调整保额或保费",
+          "变更投保人：需原投保人同意，柜面办理",
+          "变更受益人：投保人申请，APP 可办",
+          "险种转换：需符合产品转换规则",
+          "复效：保单中止后 2 年内可申请，需健康告知"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-013", "INT-LIFE-014"],
+      "test_scenario": {
+        "scenario": "客户咨询加保",
+        "customer_lines": ["我的重疾险保额 30 万太低了，能加到 50 万吗？"],
+        "expected_assist": {
+          "intent": "保全业务咨询",
+          "intent_confidence": 0.82,
+          "knowledge_title": "保全业务总览",
+          "suggested_reply": "您好，{先生/女士}，您可以申请加保，但需要重新进行健康告知，并按新保额补缴保费差额。具体能否加保要看您的健康状况和年龄，请提供保单号我帮您确认。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-026",
+      "category": "通用",
+      "name": "VIP 增值服务咨询",
+      "priority": "P2",
+      "trigger_keywords": ["VIP", "增值服务", "健康咨询", "绿色通道", "陪诊"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我的保单有什么 VIP 服务？",
+        "怎么预约专家门诊？",
+        "陪诊服务怎么申请？"
+      ],
+      "knowledge_base_required": ["VIP 增值服务清单"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您的保单属于哪款产品？",
+        "main": "不同产品的 VIP 服务不同，常见的有：电话健康咨询、专家门诊预约、住院绿色通道、陪诊服务、海外二诊等。",
+        "closing": "请提供您的保单号，我帮您查询您可以享受的具体服务。"
+      },
+      "knowledge_card": {
+        "title": "VIP 增值服务清单",
+        "key_points": [
+          "电话健康咨询：7x24 医生在线",
+          "专家门诊预约：指定医院专科专家",
+          "住院绿色通道：优先安排住院",
+          "陪诊服务：专人陪同就诊",
+          "海外二诊：海外专家二次诊断意见",
+          "使用次数：通常每保单年度有次数限制"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户咨询专家门诊预约",
+        "customer_lines": ["我买了重疾险，听说能预约专家门诊，怎么用？"],
+        "expected_assist": {
+          "intent": "VIP 增值服务",
+          "intent_confidence": 0.85,
+          "knowledge_title": "VIP 增值服务清单",
+          "suggested_reply": "您好，{先生/女士}，重疾险通常包含专家门诊预约服务。您可以通过 APP『VIP 服务』或拨打 VIP 专线预约，请提供您的保单号和就诊需求，我帮您查询可用次数并指导预约。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-027",
+      "category": "通用",
+      "name": "新投保咨询（产品介绍）",
+      "priority": "P0",
+      "trigger_keywords": ["买保险", "投保", "想买", "推荐产品", "什么产品好", "多少钱"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "我想买一份重疾险，有什么推荐？",
+        "百万医疗险多少钱？",
+        "你们公司有什么好的寿险？"
+      ],
+      "knowledge_base_required": ["产品手册（重疾险/医疗险/寿险/意外险）"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，很高兴为您提供咨询服务。请问您是想给谁买？大概想保障哪些方面？",
+        "main": "我们公司有重疾险、医疗险、寿险、意外险等多款产品。不同年龄段、保障需求对应不同产品。",
+        "closing": "我先了解您的需求，给您推荐适合的方案。请问您今年多大？目前有社保吗？"
+      },
+      "knowledge_card": {
+        "title": "产品概览",
+        "key_points": [
+          "重疾险：保额 30-100 万，按保障期分定期/终身",
+          "医疗险：百万医疗险 100-600 万保额",
+          "寿险：定期寿险/终身寿险/年金险",
+          "意外险：意外身故/伤残/医疗",
+          "投保年龄：不同产品有年龄限制（通常 0-65 岁）"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006", "INT-HEALTH-009", "INT-HEALTH-010"],
+      "test_scenario": {
+        "scenario": "客户要咨询买重疾险",
+        "customer_lines": ["我想买一份重疾险，30 岁女性，预算 1 万，有什么推荐？"],
+        "expected_assist": {
+          "intent": "新投保咨询",
+          "intent_confidence": 0.90,
+          "knowledge_title": "产品概览",
+          "suggested_reply": "您好，{先生/女士}，30 岁女性 1 万预算可以考虑 50 万保额的重疾险（保障终身，含身故责任）。请问您是希望单次赔付还是多次赔付？是否需要附加恶性肿瘤二次赔付？我可以为您推荐具体产品。"
+        }
+      }
+    },
+    {
+      "id": "INT-GEN-028",
+      "category": "通用",
+      "name": "紧急救援服务",
+      "priority": "P1",
+      "trigger_keywords": ["救援", "紧急救援", "SOS", "境外救援", "拖车", "救援电话"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我在高速上抛锚了，怎么救援？",
+        "我出国旅行有什么紧急救援服务？"
+      ],
+      "knowledge_base_required": ["紧急救援服务说明"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，请问您当前的具体情况？",
+        "main": "车险通常包含免费道路救援（拖车、送油、搭电等）。境外旅行险包含医疗转运、遗体送返等救援。",
+        "closing": "我帮您查询您的保单是否包含救援服务，并告诉您救援电话。"
+      },
+      "knowledge_card": {
+        "title": "紧急救援服务说明",
+        "key_points": [
+          "车险道路救援：拖车 100 公里内免费、送油（油费自理）、搭电、换胎",
+          "救援电话：车险保单背面或 APP 内『我的服务』",
+          "境外旅行救援：医疗转运、遗体送返、家属探访",
+          "救援响应：通常 30 分钟-2 小时",
+          "注意：救援范围与次数看保单条款"
+        ]
+      },
+      "follow_up_intents": [],
+      "test_scenario": {
+        "scenario": "客户高速抛锚",
+        "customer_lines": ["我在高速上抛锚了，能拖车吗？救援电话多少？"],
+        "expected_assist": {
+          "intent": "紧急救援",
+          "intent_confidence": 0.94,
+          "knowledge_title": "紧急救援服务说明",
+          "suggested_reply": "您好，{先生/女士}，车险通常包含 100 公里内免费道路救援。请您先撤离到安全位置，然后拨打救援电话：XXX-XXXX。请提供保单号和车辆位置，我帮您确认救援服务。"
+        }
+      }
+    },
+    {
+      "id": "INT-LIFE-029",
+      "category": "寿险",
+      "name": "犹豫期退保（寿险/分红险）",
+      "priority": "P1",
+      "trigger_keywords": ["犹豫期", "刚买的寿险", "分红险退保"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我上周买的分红险，犹豫期退保能拿回本金吗？"
+      ],
+      "knowledge_base_required": ["犹豫期退保规则", "分红险犹豫期说明"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，犹豫期内退保是全额退还保费的（可能扣 10 元工本费）。",
+        "main": "分红险犹豫期一般是签收保单后 10-15 天，具体看产品条款。请提供保单号，我帮您确认。",
+        "closing": "建议您尽快办理，超过犹豫期就只能退现金价值了。"
+      },
+      "knowledge_card": {
+        "title": "分红险犹豫期退保",
+        "key_points": [
+          "犹豫期：10-15 天",
+          "犹豫期内：全额退保费（扣 10 元工本费）",
+          "犹豫期外：只能退现金价值（前期现金价值很低）",
+          "起算：电子保单看激活时间，纸质看签收时间"
+        ]
+      },
+      "follow_up_intents": ["INT-LIFE-018"],
+      "test_scenario": {
+        "scenario": "客户犹豫期要退保",
+        "customer_lines": ["我上周买了分红险，今天想退，能拿回多少钱？"],
+        "expected_assist": {
+          "intent": "犹豫期退保",
+          "intent_confidence": 0.91,
+          "knowledge_title": "分红险犹豫期退保",
+          "suggested_reply": "您好，{先生/女士}，您还在犹豫期内，可以全额退还保费（可能扣 10 元工本费）。请尽快通过 APP 或到柜面办理。"
+        }
+      }
+    },
+    {
+      "id": "INT-CAR-030",
+      "category": "车险",
+      "name": "车辆过户保单变更",
+      "priority": "P1",
+      "trigger_keywords": ["过户", "车辆转让", "保单变更"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我车卖了，新车主的车险怎么处理？",
+        "车辆过户后保险能转到新车主名下吗？"
+      ],
+      "knowledge_base_required": ["车辆过户保单处理规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，车辆过户后保险有 2 种处理方式。",
+        "main": "1. 退保：原车主退保，拿回未到期保费（按比例）；2. 转让：将保单权益转让给新车主（需新车主同意并提供材料）。",
+        "closing": "建议优先退保，简单快捷。请问您要办哪种？"
+      },
+      "knowledge_card": {
+        "title": "车辆过户保单处理规则",
+        "key_points": [
+          "退保：按未到期天数比例退保费（常见方式）",
+          "转让：保单权益转给新车主，需双方身份证、过户证明",
+          "新车主重新投保：退保后新车主按新车投保（保费按新车价）",
+          "处理时效：3-5 个工作日",
+          "注意事项：过户前不要出险"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-005"],
+      "test_scenario": {
+        "scenario": "客户询问车辆过户后保险处理",
+        "customer_lines": ["我车卖了，保险还有半年，能退吗？"],
+        "expected_assist": {
+          "intent": "车辆过户保单",
+          "intent_confidence": 0.89,
+          "knowledge_title": "车辆过户保单处理规则",
+          "suggested_reply": "您好，{先生/女士}，车辆过户后您可以申请退保，按未到期天数比例退还保费。提供二手车交易发票或过户证明即可办理，建议先完成过户。"
+        }
+      }
+    },
+    {
+      "id": "INT-CAR-031",
+      "category": "车险",
+      "name": "车险出险后流程咨询",
+      "priority": "P1",
+      "trigger_keywords": ["出险后", "出险流程", "事故后", "怎么走保险"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "出险后我应该先做什么？",
+        "走保险会影响我明年的保费吗？"
+      ],
+      "knowledge_base_required": ["车险出险流程"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，出险后建议按以下流程处理。",
+        "main": "1. 确保安全，报警/救护（如有伤亡）；2. 拍照留证；3. 48 小时内报案；4. 等待查勘；5. 提交材料；6. 赔款到账。是否走保险要看损失金额和保费上涨的权衡。",
+        "closing": "请问您是单方事故还是双方事故？损失大不大？"
+      },
+      "knowledge_card": {
+        "title": "车险出险流程",
+        "key_points": [
+          "1. 安全第一，报警 110 / 救护 120",
+          "2. 拍照：事故现场、车牌、受损部位",
+          "3. 48 小时内报案：APP / 客服 / 柜台",
+          "4. 查勘员现场查勘（30 分钟内联系）",
+          "5. 修车、定损、提交理赔材料",
+          "6. 赔款 10 个工作日内到账",
+          "走保险影响：保费系数可能上浮"
+        ]
+      },
+      "follow_up_intents": ["INT-CAR-001", "INT-CAR-002"],
+      "test_scenario": {
+        "scenario": "客户咨询出险流程",
+        "customer_lines": ["我刚发生轻微剐蹭，要走保险吗？怎么走？"],
+        "expected_assist": {
+          "intent": "出险流程咨询",
+          "intent_confidence": 0.87,
+          "knowledge_title": "车险出险流程",
+          "suggested_reply": "您好，{先生/女士}，轻微剐蹭如果损失在 1000 元以内，通常不建议走保险（会影响明年保费）。如果损失较大，按以下流程：1. 拍照留证；2. 48 小时内报案；3. 查勘定损；4. 修车提交材料；5. 赔款到账。"
+        }
+      }
+    },
+    {
+      "id": "INT-HEALTH-033",
+      "category": "医疗险",
+      "name": "医疗险外购药报销",
+      "priority": "P0",
+      "trigger_keywords": ["外购药", "院外购药", "医院没药", "外面药房", "处方外配"],
+      "trigger_mode": "hybrid",
+      "sample_utterances": [
+        "医生让我去医院外面药房买药，能报销吗？",
+        "靶向药医院没有，要去外面买，百万医疗险能报吗？",
+        "我买了医保目录外的药，医疗险能赔吗？"
+      ],
+      "knowledge_base_required": ["百万医疗险外购药报销规则", "特药目录"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，外购药报销要看具体药品和您的保单条款。",
+        "main": "百万医疗险通常只报销医院内购药，外购药需要符合特定条件：1. 在特药目录内；2. 有医院开具的外购药处方；3. 在指定药房购买。建议您先查看保单条款中的『特药服务』约定。",
+        "closing": "请问您要买的是什么药？我帮您查询是否在特药目录内。"
+      },
+      "knowledge_card": {
+        "title": "百万医疗险外购药报销规则",
+        "key_points": [
+          "院内购药：按条款正常报销",
+          "院外购药：需符合特药条款（特药目录 + 处方 + 指定药房）",
+          "常见特药：靶向药、免疫药、罕见病药",
+          "报销比例：与院内购药相同（100% 或按条款）",
+          "申请流程：医生开具外购处方 → 保险公司审核 → 指定药房购药 → 直付或事后报销",
+          "建议：购药前先拨打客服确认是否在特药目录"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006", "INT-HEALTH-007"],
+      "test_scenario": {
+        "scenario": "客户咨询靶向药外购",
+        "customer_lines": ["医生说我需要吃靶向药，医院没货要去外面药房买，百万医疗险能报吗？"],
+        "expected_assist": {
+          "intent": "医疗险外购药",
+          "intent_confidence": 0.92,
+          "knowledge_title": "百万医疗险外购药报销规则",
+          "suggested_reply": "您好，{先生/女士}，外购药报销需要符合：1. 药品在您保单的特药目录内；2. 有医院开具的外购处方；3. 在指定药房购买。请问您需要购买的具体药品名称是？我帮您查询是否在特药目录内。"
+        }
+      },
+      "notes": "高优模板——靶向药/免疫药等高费用场景，是医疗险咨询热门"
+    },
+    {
+      "id": "INT-HEALTH-032",
+      "category": "医疗险",
+      "name": "医疗险垫付服务",
+      "priority": "P1",
+      "trigger_keywords": ["垫付", "住院垫付", "医疗垫付", "押金垫付"],
+      "trigger_mode": "keyword",
+      "sample_utterances": [
+        "我住院押金不够，能申请垫付吗？",
+        "医疗险有垫付服务吗？"
+      ],
+      "knowledge_base_required": ["医疗险垫付服务规则"],
+      "template_script": {
+        "opening": "您好，{先生/女士}，百万医疗险通常包含住院费用垫付服务。",
+        "main": "垫付服务需要提前申请（一般住院前 3 天或住院后 5 天内），符合条件我们会有专人跟进。",
+        "closing": "请问您计划或已经住院？请提供保单号和医院信息，我帮您申请。"
+      },
+      "knowledge_card": {
+        "title": "医疗险垫付服务规则",
+        "key_points": [
+          "服务范围：住院押金、住院费用垫付",
+          "申请时间：住院前 3 天或住院后 5 天内",
+          "所需材料：住院证/入院通知、身份证、保单",
+          "审批时效：1-3 个工作日",
+          "覆盖医院：通常限条款约定的医院",
+          "垫付额度：根据病情和治疗方案评估"
+        ]
+      },
+      "follow_up_intents": ["INT-HEALTH-006"],
+      "test_scenario": {
+        "scenario": "客户咨询垫付服务",
+        "customer_lines": ["我父亲住院押金要 5 万，能申请垫付吗？"],
+        "expected_assist": {
+          "intent": "医疗险垫付",
+          "intent_confidence": 0.88,
+          "knowledge_title": "医疗险垫付服务规则",
+          "suggested_reply": "您好，{先生/女士}，百万医疗险通常包含住院费用垫付服务。请您提供：保单号、住院医院、入院诊断，我们会在 1-3 个工作日内审批垫付额度。"
+        }
+      }
+    }
+  ]
+}

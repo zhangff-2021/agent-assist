@@ -1,0 +1,102 @@
+{
+  "id": "scenario_028",
+  "name": "医疗险外购药报销",
+  "category": "医疗险",
+  "intent_id": "INT-HEALTH-033",
+  "customer_profile": {
+    "name": "周女士",
+    "phone": "13900000028",
+    "persona": "医疗险客户",
+    "voice": "longxiaocheng",
+    "speech_rate": 1.0
+  },
+  "agent_profile": {
+    "id": 10028,
+    "name": "客服",
+    "voice": "longanyue",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_028",
+    "skill_group": "医疗险特药",
+    "expected_intent": "医疗险外购药报销",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "医生说我需要吃靶向药，医院没货要去外面药房买，百万医疗险能报吗？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "您好，外购药报销需要符合：1. 药品在您保单的特药目录内；2. 有医院开具的外购处方；3. 在指定药房购买。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "请问特药目录怎么查？",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "您可以拨打客服电话或登录 APP 查询。我这边可以帮您查询具体药品是否在目录内。请问是什么药？",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "奥希替尼。",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "请稍等……您好，奥希替尼在您保单的特药目录内，可以报销。请医生开具外购处方。",
+      "pause_after_ms": 400
+    },
+    {
+      "turn_id": 7,
+      "speaker": "customer",
+      "text": "好的，谢谢！",
+      "pause_after_ms": 600
+    },
+    {
+      "turn_id": 8,
+      "speaker": "agent",
+      "text": "不客气，后续购药后请保留发票和处方。",
+      "pause_after_ms": 400
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "医疗险外购药",
+    "intent_confidence_min": 0.92,
+    "knowledge_cards_titles": [
+      "百万医疗险外购药报销规则"
+    ],
+    "suggested_reply_contains": [
+      "百万医疗",
+      "险通常只",
+      "报销医院",
+      "内购药"
+    ],
+    "tone_expected": "高优模板——靶向药/免疫药等高费用场景，是医疗险咨询热门"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": "高优模板——靶向药/免疫药等高费用场景，是医疗险咨询热门"
+}

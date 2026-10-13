@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>坐席辅助系统 - 智能推荐面板</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --bg: #f0f2f5;
+    --panel-bg: #ffffff;
+    --border: #e0e4e8;
+    --text: #202124;
+    --text-secondary: #5f6368;
+    --customer-color: #1a73e8;
+    --agent-color: #0d652d;
+    --intent-tag: #e8f0fe;
+    --intent-text: #1a73e8;
+    --thinking-bg: #fff8e1;
+    --thinking-color: #f57f17;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+    --card-radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+
+  /* Top Bar */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+  .topbar h1 { font-size: 16px; font-weight: 600; flex: 1; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .status-dot.connected { background: #34a853; box-shadow: 0 0 6px #34a853; }
+  .status-dot.disconnected { background: #ea4335; }
+  .status-dot.connecting { background: #fbbc04; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .status-text { font-size: 13px; opacity: 0.9; }
+
+  /* Session Controls */
+  .session-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .session-bar input { flex: 1; padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; max-width: 300px; }
+  .session-bar input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+  button { padding: 7px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+  button.primary { background: var(--primary); color: #fff; }
+  button.primary:hover { background: var(--primary-dark); }
+  button.secondary { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  button.secondary:hover { background: #f8f9fa; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Main Content */
+  .main { flex: 1; display: flex; overflow: hidden; }
+
+  /* Left Panel - Transcript */
+  .panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .panel-left { border-right: 1px solid var(--border); }
+  .panel-header { padding: 10px 16px; background: #fafafa; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .panel-content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Transcript Bubbles */
+  .msg { display: flex; flex-direction: column; max-width: 75%; animation: slideIn 0.2s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.customer { align-self: flex-start; }
+  .msg.agent { align-self: flex-end; }
+  .msg-role { font-size: 11px; font-weight: 600; margin-bottom: 3px; padding: 0 4px; }
+  .msg.customer .msg-role { color: var(--customer-color); }
+  .msg.agent .msg-role { color: var(--agent-color); text-align: right; }
+  .msg-bubble { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+  .msg.customer .msg-bubble { background: var(--customer-color); color: #fff; border-bottom-left-radius: 4px; }
+  .msg.agent .msg-bubble { background: #e8f5e9; color: #1b5e20; border-bottom-right-radius: 4px; }
+  .msg-time { font-size: 10px; color: var(--text-secondary); margin-top: 3px; padding: 0 4px; }
+  .msg.customer .msg-time { text-align: left; }
+  .msg.agent .msg-time { text-align: right; }
+
+  /* System messages */
+  .system-msg { text-align: center; font-size: 12px; color: var(--text-secondary); padding: 4px 0; }
+  .system-msg::before, .system-msg::after { content: '—'; margin: 0 8px; opacity: 0.5; }
+
+  /* Empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); font-size: 13px; gap: 8px; text-align: center; padding: 40px; }
+  .empty-state .icon { font-size: 40px; opacity: 0.3; }
+
+  /* Thinking indicator */
+  .thinking-msg { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--thinking-bg); border-radius: 8px; font-size: 13px; color: var(--thinking-color); max-width: 75%; animation: slideIn 0.2s ease; flex-shrink: 0; }
+  .thinking-dots { display: flex; gap: 3px; }
+  .thinking-dots span { width: 6px; height: 6px; background: var(--thinking-color); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  /* Right Panel - Recommendations */
+  .rec-card { background: var(--panel-bg); border-radius: var(--card-radius); box-shadow: var(--card-shadow); padding: 16px; animation: slideIn 0.3s ease; }
+  .rec-card + .rec-card { margin-top: 12px; }
+  .rec-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .intent-badge { background: var(--intent-tag); color: var(--intent-text); padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+  .intent-name { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .rec-source { font-size: 11px; color: var(--text-secondary); margin-left: auto; background: #f1f3f4; padding: 2px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+
+  .rec-query { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; padding: 8px 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid var(--primary); }
+  .rec-query strong { color: var(--text); }
+
+  .rec-reply { background: #e3f2fd; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+  .rec-reply-label { font-size: 11px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+  .rec-reply-text { font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+
+  .rec-script { background: #f3e5f5; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+  .rec-script-label { font-size: 11px; font-weight: 600; color: #7b1fa2; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .rec-script-part { margin-bottom: 6px; }
+  .rec-script-part:last-child { margin-bottom: 0; }
+  .rec-script-part strong { display: block; font-size: 11px; color: #7b1fa2; margin-bottom: 2px; }
+  .rec-script-part span { font-size: 13px; color: var(--text); }
+
+  .rec-knowledge { }
+  .rec-knowledge-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+  .knowledge-points { display: flex; flex-direction: column; gap: 6px; }
+  .kb-point { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: #fff8e1; border-radius: 6px; font-size: 13px; line-height: 1.4; }
+  .kb-point .num { width: 20px; height: 20px; background: #f57f17; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .kb-point .text { flex: 1; }
+
+  /* Test Input Area */
+  .test-area { border-top: 1px solid var(--border); padding: 12px 16px; background: #fafafa; flex-shrink: 0; }
+  .test-area label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
+  .test-input-row { display: flex; gap: 8px; }
+  .test-input-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .test-input-row input:focus { outline: none; border-color: var(--primary); }
+  .test-input-row select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; }
+
+  /* Latency badge */
+  .latency { font-size: 11px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>坐席辅助系统</h1>
+  <span class="status-dot disconnected" id="wsStatus"></span>
+  <span class="status-text" id="wsStatusText">未连接</span>
+  <span class="latency" id="latencyBadge"></span>
+</div>
+
+<div class="session-bar">
+  <input type="text" id="sessionIdInput" placeholder="会话 ID（留空自动生成）" value="">
+  <button class="primary" id="connectBtn" onclick="connect()">连接</button>
+  <button class="secondary" id="disconnectBtn" onclick="disconnect()" disabled>断开</button>
+  <button class="secondary" onclick="clearAll()">清空</button>
+</div>
+
+<div class="main">
+  <!-- Left: Transcript -->
+  <div class="panel panel-left">
+    <div class="panel-header">实时转写</div>
+    <div class="panel-content" id="transcriptPanel">
+      <div class="empty-state">
+        <div class="icon">💬</div>
+        <div>连接后开始接收转写</div>
+        <div style="font-size:12px">也可用下方测试框模拟发送</div>
+      </div>
+    </div>
+    <div class="test-area">
+      <label>测试发送转写</label>
+      <div class="test-input-row">
+        <select id="testRole">
+          <option value="customer">客户</option>
+          <option value="agent">坐席</option>
+        </select>
+        <input type="text" id="testText" placeholder="输入测试文本，按回车发送..." onkeydown="if(event.key==='Enter')sendTest()">
+        <button class="primary" onclick="sendTest()">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Recommendations -->
+  <div class="panel panel-right">
+    <div class="panel-header">智能推荐</div>
+    <div class="panel-content" id="recPanel">
+      <div class="empty-state">
+        <div class="icon">🎯</div>
+        <div>实时推荐将显示在这里</div>
+        <div style="font-size:12px">发送转写文本触发推荐</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// State
+let wsAssistant = null;
+let wsTranscript = null;
+let sessionId = '';
+let seqCounter = 0;
+let lastConnectedAt = null;
+
+// Generate session ID
+function genSessionId() {
+  return 'session-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+}
+
+// Connect
+function connect() {
+  sessionId = document.getElementById('sessionIdInput').value.trim() || genSessionId();
+  document.getElementById('sessionIdInput').value = sessionId;
+  document.getElementById('connectBtn').disabled = true;
+  updateStatus('connecting', '连接中...');
+
+  // Connect assistant WS (receives events)
+  const urlBase = window.location.origin.replace('http', 'ws');
+  connectAssistant(urlBase, sessionId);
+
+  // Connect transcript WS (sends/receives)
+  connectTranscript(urlBase, sessionId);
+}
+
+function connectAssistant(wsBase, sid) {
+  const url = `${wsBase}/ws/assistant?session_id=${sid}`;
+  wsAssistant = new WebSocket(url);
+  wsAssistant.onopen = () => {
+    lastConnectedAt = Date.now();
+    updateStatus('connected', '已连接');
+    addSystemMsg('已连接坐席辅助服务');
+  };
+  wsAssistant.onmessage = (e) => {
+    try {
+      const evt = JSON.parse(e.data);
+      handleEvent(evt);
+      updateLatency();
+    } catch(err) { console.error('WS parse error', err); }
+  };
+  wsAssistant.onclose = () => {
+    updateStatus('disconnected', '连接已断开');
+    wsAssistant = null;
+  };
+  wsAssistant.onerror = (err) => {
+    updateStatus('disconnected', '连接错误');
+    console.error('WS error', err);
+  };
+}
+
+function connectTranscript(wsBase, sid) {
+  const url = `${wsBase}/ws/transcript/customer?session_id=${sid}`;
+  wsTranscript = new WebSocket(url);
+  wsTranscript.onopen = () => {
+    addSystemMsg('已连接转写服务');
+  };
+  wsTranscript.onmessage = (e) => {
+    try {
+      const evt = JSON.parse(e.data);
+      handleEvent(evt);
+    } catch(err) { console.error('Transcript WS error', err); }
+  };
+  wsTranscript.onclose = () => { wsTranscript = null; };
+  wsTranscript.onerror = (err) => { console.error('Transcript WS error', err); };
+}
+
+function disconnect() {
+  if (wsAssistant) { wsAssistant.close(); wsAssistant = null; }
+  if (wsTranscript) { wsTranscript.close(); wsTranscript = null; }
+  updateStatus('disconnected', '已断开');
+  document.getElementById('connectBtn').disabled = false;
+}
+
+function clearAll() {
+  document.getElementById('transcriptPanel').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">💬</div>
+      <div>连接后开始接收转写</div>
+    </div>`;
+  document.getElementById('recPanel').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">🎯</div>
+      <div>实时推荐将显示在这里</div>
+    </div>`;
+}
+
+function updateStatus(state, text) {
+  const dot = document.getElementById('wsStatus');
+  const txt = document.getElementById('wsStatusText');
+  dot.className = 'status-dot ' + state;
+  txt.textContent = text;
+}
+
+function updateLatency() {
+  if (!lastConnectedAt) return;
+  const ms = Date.now() - lastConnectedAt;
+  document.getElementById('latencyBadge').textContent = `响应 ${ms}ms`;
+}
+
+function handleEvent(evt) {
+  const et = evt.event_type;
+  const data = evt.data || {};
+
+  if (et === 'ASR_TEXT_FINAL' || et === 'ASR_TEXT_UPDATE') {
+    addTranscriptMsg(data.role || 'customer', data.content || '', data.is_final);
+  } else if (et === 'ASSISTANT_THINKING') {
+    addThinking(data.query || '');
+  } else if (et === 'ASSISTANT_RECOMMENDATION') {
+    addRecommendationCard(data);
+  }
+}
+
+// Transcript - track partial bubbles to avoid duplicate bubbles for interim results
+const _partialBubbles = {};  // key: role, value: {el, finalized}
+
+function addTranscriptMsg(role, text, isFinal) {
+  const panel = document.getElementById('transcriptPanel');
+  clearEmptyState(panel);
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  // If there's an existing partial bubble for this role, update its text
+  const existing = _partialBubbles[role];
+  if (existing && !existing.finalized) {
+    existing.el.querySelector('.msg-bubble').textContent = text;
+    // Final: mark as finalized and stop tracking
+    if (isFinal) {
+      existing.finalized = true;
+      delete _partialBubbles[role];
+    }
+    scrollBottom(panel);
+    return;
+  }
+
+  // No existing partial: create new bubble
+  const msgEl = document.createElement('div');
+  msgEl.className = `msg ${role === 'AGENT' ? 'agent' : 'customer'}`;
+  const roleLabel = role === 'AGENT' ? '坐席' : '客户';
+  msgEl.innerHTML = `
+    <div class="msg-role">${roleLabel}</div>
+    <div class="msg-bubble">${escapeHtml(text)}</div>
+    <div class="msg-time">${timeStr}</div>`;
+  panel.appendChild(msgEl);
+
+  // Track as partial if not final
+  if (!isFinal) {
+    _partialBubbles[role] = { el: msgEl, finalized: false };
+  }
+
+  scrollBottom(panel);
+}
+
+function addSystemMsg(text) {
+  const panel = document.getElementById('transcriptPanel');
+  clearEmptyState(panel);
+  const el = document.createElement('div');
+  el.className = 'system-msg';
+  el.textContent = text;
+  panel.appendChild(el);
+  scrollBottom(panel);
+}
+
+function addThinking(query) {
+  // Remove existing thinking
+  const existing = document.querySelector('.thinking-msg');
+  if (existing) existing.remove();
+
+  const panel = document.getElementById('recPanel');
+  clearEmptyState(panel);
+  const el = document.createElement('div');
+  el.className = 'thinking-msg';
+  el.innerHTML = `
+    <div class="thinking-dots"><span></span><span></span><span></span></div>
+    <span>AI 思考中... <span style="opacity:0.7">"${escapeHtml(query)}"</span></span>`;
+  panel.appendChild(el);
+  scrollBottom(panel);
+}
+
+function clearEmptyState(panel) {
+  const empty = panel.querySelector('.empty-state');
+  if (empty) empty.remove();
+}
+
+// Recommendations
+function addRecommendationCard(rec) {
+  // Remove thinking indicator
+  const thinking = document.querySelector('.thinking-msg');
+  if (thinking) thinking.remove();
+
+  const panel = document.getElementById('recPanel');
+  clearEmptyState(panel);
+
+  const intentId = rec.intent_id || '';
+  const intentName = rec.intent_name || '';
+  const category = rec.category || '';
+  const source = rec.source || '';
+  const reply = rec.suggested_reply || '';
+  const script = rec.template_script || {};
+  const kcard = rec.knowledge_card || {};
+  const kbPoints = kcard.key_points || [];
+  const latency = rec.latency_ms || 0;
+
+  const card = document.createElement('div');
+  card.className = 'rec-card';
+
+  // Script parts
+  let scriptHtml = '';
+  if (script.opening || script.main || script.closing) {
+    const parts = [];
+    if (script.opening) parts.push({label: '开场白', text: script.opening});
+    if (script.main) parts.push({label: '主体', text: script.main});
+    if (script.closing) parts.push({label: '收尾引导', text: script.closing});
+    scriptHtml = `
+      <div class="rec-script">
+        <div class="rec-script-label">📋 话术骨架</div>
+        ${parts.map(p => `<div class="rec-script-part"><strong>${p.label}</strong><span>${escapeHtml(p.text)}</span></div>`).join('')}
+      </div>`;
+  }
+
+  // Knowledge points
+  let kbHtml = '';
+  if (kbPoints.length > 0) {
+    kbHtml = `
+      <div class="rec-knowledge">
+        <div class="rec-knowledge-label">📖 知识要点</div>
+        <div class="knowledge-points">
+          ${kbPoints.map((p, i) => `<div class="kb-point"><span class="num">${i+1}</span><span class="text">${escapeHtml(String(p))}</span></div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  // RAG knowledge refs
+  const krefs = rec.knowledge_refs || [];
+  if (krefs.length > 0 && kbPoints.length === 0) {
+    kbHtml = `
+      <div class="rec-knowledge">
+        <div class="rec-knowledge-label">📚 知识引用 (${krefs.length})</div>
+        <div class="knowledge-points">
+          ${krefs.slice(0,5).map((r, i) => `<div class="kb-point"><span class="num">${i+1}</span><span class="text">${escapeHtml((r.title || r.content || '').slice(0, 100))}</span></div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="rec-header">
+      <div>
+        ${intentId ? `<span class="intent-badge">${escapeHtml(intentId)}</span>` : ''}
+        <div class="intent-name">${escapeHtml(intentName)}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span class="rec-source">${escapeHtml(source)}</span>
+        ${latency ? `<span class="latency">⏱ ${latency}ms</span>` : ''}
+      </div>
+    </div>
+    ${reply ? `
+    <div class="rec-reply">
+      <div class="rec-reply-label">💬 推荐话术</div>
+      <div class="rec-reply-text">${escapeHtml(reply)}</div>
+    </div>` : ''}
+    ${scriptHtml}
+    ${kbHtml}
+  `;
+
+  panel.appendChild(card);
+  scrollBottom(panel);
+}
+
+// Send test transcript
+function sendTest() {
+  const text = document.getElementById('testText').value.trim();
+  if (!text) return;
+  const role = document.getElementById('testRole').value;
+  seqCounter++;
+  document.getElementById('testText').value = '';
+
+  if (!wsTranscript || wsTranscript.readyState !== WebSocket.OPEN) {
+    alert('请先连接会话');
+    return;
+  }
+
+  wsTranscript.send(JSON.stringify({
+    session_id: sessionId,
+    text: text,
+    is_final: true,
+    seq: seqCounter
+  }));
+}
+
+function scrollBottom(el) {
+  el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Auto-fill session from URL param
+const urlParams = new URLSearchParams(window.location.search);
+const sessionFromUrl = urlParams.get('session_id');
+if (sessionFromUrl) {
+  document.getElementById('sessionIdInput').value = sessionFromUrl;
+}
+</script>
+</body>
+</html>

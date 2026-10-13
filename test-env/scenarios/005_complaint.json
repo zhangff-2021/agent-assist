@@ -1,0 +1,83 @@
+{
+  "id": "scenario_005",
+  "name": "投诉处理（理赔延迟）",
+  "category": "通用",
+  "intent_id": "INT-GEN-022",
+  "customer_profile": {
+    "name": "赵先生",
+    "phone": "13500000005",
+    "persona": "50岁男性，理赔已 15 天未到账，态度强硬，威胁投诉",
+    "voice": "longanyang",
+    "speech_rate": 1.1
+  },
+  "agent_profile": {
+    "id": 10090,
+    "name": "孙客服",
+    "voice": "longxiaochun",
+    "speech_rate": 1.0
+  },
+  "scenario_setup": {
+    "call_id": "call_20260827_005",
+    "skill_group": "投诉处理",
+    "expected_intent": "投诉处理",
+    "expected_priority": "P0"
+  },
+  "tts_config": {
+    "model": "cosyvoice-v3-flash",
+    "format": "wav",
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "turns": [
+    {
+      "turn_id": 1,
+      "speaker": "customer",
+      "text": "你们这是什么服务！我理赔已经 15 天了还没到账，处理了 3 次都没解决，我要投诉！",
+      "pause_after_ms": 1200
+    },
+    {
+      "turn_id": 2,
+      "speaker": "agent",
+      "text": "赵先生，非常抱歉给您带来困扰。请问您的报案号是？我先详细记录您的问题，立刻为您升级处理。",
+      "pause_after_ms": 800
+    },
+    {
+      "turn_id": 3,
+      "speaker": "customer",
+      "text": "报案号是 2026-00001。每次都说在处理，到底什么时候能到账？",
+      "pause_after_ms": 700
+    },
+    {
+      "turn_id": 4,
+      "speaker": "agent",
+      "text": "我看到您的记录了，因为涉及补充材料，所以延迟了。我现在立刻为您加急处理，今天内给您明确答复，并安排专人跟进。请问方便留一个联系方式吗？",
+      "pause_after_ms": 1000
+    },
+    {
+      "turn_id": 5,
+      "speaker": "customer",
+      "text": "我的电话 13500000005。如果今天还没解决，我就打 12378 投诉。",
+      "pause_after_ms": 500
+    },
+    {
+      "turn_id": 6,
+      "speaker": "agent",
+      "text": "好的，我已经记录了。我现在升级到主管处理，今天内一定给您明确答复。我们也希望尽快为您解决问题，感谢您的耐心。",
+      "pause_after_ms": 500
+    }
+  ],
+  "expected_assist": {
+    "intent_after_turn_1": "投诉处理",
+    "intent_confidence_min": 0.95,
+    "knowledge_cards_titles": ["投诉处理流程与话术", "银保监投诉渠道"],
+    "suggested_reply_contains": ["抱歉", "升级", "3个工作日", "专人跟进", "12378"],
+    "tone_expected": "道歉+安抚+给出明确处理时限，避免客户外溢到 12378"
+  },
+  "performance_targets": {
+    "asr_first_token_ms": 800,
+    "asr_full_text_ms": 1500,
+    "rag_knowledge_card_ms": 500,
+    "rag_suggested_reply_first_token_ms": 1500
+  },
+  "notes": "高优模板——客户情绪激烈、威胁外溢投诉，必须在第一轮就升级处理。"
+}
