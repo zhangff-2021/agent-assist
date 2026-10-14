@@ -18,6 +18,7 @@ router = APIRouter(tags=["websocket"])
 
 # 活跃的 assistant WS 连接（按 session_id 索引）
 _assistant_connections: Dict[str, Set[WebSocket]] = {}
+_call_connections: Dict[Tuple[str, str], Dict[str, str]] = {}
 
 # ===== Greeting 过滤器：跳过无意义的 RAG =====
 _GREETING_PHRASES: set = {
@@ -68,8 +69,59 @@ def get_recommender(app: FastAPI):
 # ============================================================
 
 
-@router.websocket("/ws/funasr/{role}")
-async def funasr_endpoint(websocket: WebSocket, role: str):
+async def _authenticate_call(websocket: WebSocket) -> Tuple[bool, str, Dict[str, str]]:
+    """Consume and validate the mandatory first auth frame for the new protocol."""
+    try:
+        raw = await asyncio.wait_for(websocket.receive_text(), timeout=10.0)
+        message = json.loads(raw)
+    except asyncio.TimeoutError:
+        await _send_auth_error(websocket, 2001, "auth message timeout")
+        return False, "timeout", {}
+    except (json.JSONDecodeError, TypeError):
+        await _send_auth_error(websocket, 2002, "first message must be valid JSON auth")
+        return False, "invalid_json", {}
+    except WebSocketDisconnect:
+        return False, "disconnected", {}
+
+    metadata = message.get("metadata") if isinstance(message, dict) else None
+    required = ("tenant_id", "call_id", "seatNumber", "session_id", "channelNumber")
+    if message.get("type") != "auth" or not isinstance(metadata, dict):
+        await _send_auth_error(websocket, 2003, "first message must be auth with metadata")
+        return False, "invalid_auth", {}
+    missing = [name for name in required if not str(metadata.get(name, "")).strip()]
+    if not str(message.get("token", "")).strip():
+        missing.insert(0, "token")
+    if missing:
+        await _send_auth_error(websocket, 2004, "missing required fields: " + ", ".join(missing))
+        return False, "missing_fields", {}
+
+    from app.core.config import settings
+    expected = settings.agent_assist_api_key.strip()
+    if expected and message["token"] != expected:
+        await _send_auth_error(websocket, 2005, "invalid token")
+        return False, "invalid_token", {}
+
+    auth_meta = {name: str(metadata[name]).strip() for name in required}
+    await websocket.send_json({
+        "type": "auth_ok",
+        "tenant": {"tenant_id": auth_meta["tenant_id"]},
+    })
+    return True, "", auth_meta
+
+
+async def _send_auth_error(websocket: WebSocket, code: int, message: str) -> None:
+    try:
+        await websocket.send_json({"type": "error", "error": {"code": code, "message": message}})
+    finally:
+        await websocket.close(code=1008, reason=message)
+
+
+@router.websocket("/ws/agent-assist/call/{role}")
+async def agent_assist_call_endpoint(websocket: WebSocket, role: str):
+    await _funasr_endpoint(websocket, role)
+
+
+async def _funasr_endpoint(websocket: WebSocket, role: str):
     """FunASR 推流端点（生产 PCM 流 / mock 模式可切）
     role: agent / customer
     接收 PCM 数据（16kHz/16bit/mono/100ms 切片）
@@ -80,11 +132,26 @@ async def funasr_endpoint(websocket: WebSocket, role: str):
       - 每收到 partial event 推 ASR_TEXT_UPDATE
       - 句末 (is_final) 触发 recommend
     """
+    if role not in {"agent", "customer"}:
+        await websocket.close(code=1008, reason="invalid role")
+        return
     await websocket.accept()
-    session_id = websocket.query_params.get("session_id", "unknown")
+    ok, auth_error, auth_meta = await _authenticate_call(websocket)
+    if not ok:
+        return
+    tenant_id = auth_meta["tenant_id"]
+    call_id = auth_meta["call_id"]
+    session_id = auth_meta["session_id"]
+    key = (tenant_id, call_id)
+    existing = _call_connections.get(key, {}).get(role)
+    if existing and existing != session_id:
+        await _send_auth_error(websocket, 2006, f"role already connected: {role}")
+        return
+    _call_connections.setdefault(key, {})[role] = session_id
+    logger.info("[ws/agent-assist/call/%s] authenticated tenant=%s call=%s session=%s paired=%s",
+                role, tenant_id, call_id, session_id, sorted(_call_connections[key]))
     mock_mode = False  # DEBUG: always use real ASR
-    _parsed_meta = None  # Track metadata for logging
-    logger.info(f"[ws/funasr/{role}] connected, session={session_id}, mock={mock_mode}")
+    logger.info(f"[ws/agent-assist/call/{role}] connected, tenant={tenant_id} call={call_id} session={session_id}, mock={mock_mode}")
     chunk_count = 0
     total_bytes = 0
     seq_counter = 0
@@ -147,54 +214,7 @@ async def funasr_endpoint(websocket: WebSocket, role: str):
             recog = None
             mock_mode = True
 
-    # === metadata handshake: FS sends TEXT JSON first, then PCM binary ===
-    pending_first_bytes = b""
-    first_msg = await websocket.receive()
-    if "text" in first_msg:
-        txt = first_msg.get("text", "")
-        try:
-            meta = json.loads(txt)
-            if isinstance(meta, dict):
-                _parsed_meta = meta
-                hdr = json.dumps(meta, ensure_ascii=False)
-                logger.info(f"[ws/funasr/{role}] header: {hdr}")
-                if "metadata" in meta and "sessionId" in meta["metadata"]:
-                    session_id = meta["metadata"]["sessionId"]
-                elif "sessionId" in meta:
-                    session_id = meta["sessionId"]
-                if "callId" in meta:
-                    session_id = meta["callId"]
-        except (json.JSONDecodeError, Exception):
-            pending_first_bytes = txt.encode("utf-8") if isinstance(txt, str) else txt
-            logger.info(f"[ws/funasr/{role}] first frame not JSON, treating as binary")
-    elif "bytes" in first_msg:
-        pending_first_bytes = first_msg.get("bytes", b"")
-        logger.info(f"[ws/funasr/{role}] first frame is BINARY bytes, len={len(pending_first_bytes)}")
-
-    ch = None
-    sr = None
-    if _parsed_meta:
-        ch = _parsed_meta.get("metadata", {}).get("channelNumber") or _parsed_meta.get("channelNumber")
-        sr = _parsed_meta.get("metadata", {}).get("sampleRate") or _parsed_meta.get("sample_rate")
-    logger.info(f"[ws/funasr/{role}] session={session_id} channel={ch} sr={sr} role={role} mock={mock_mode}")
-
-    # Feed pending first bytes through normal pipeline
-    if pending_first_bytes:
-        data = pending_first_bytes
-        chunk_count = 1
-        total_bytes = len(data)
-        # Pass through real ASR pipeline (no mock broadcast)
-        if not mock_mode and recog is not None:
-            try:
-                recog.send_audio_frame(data)
-            except Exception as e:
-                logger.warning(f"[ws/funasr] send_audio_frame(pending) failed: {e}")
-        pending_first_bytes = b""
-    else:
-        chunk_count = 0
-        total_bytes = 0
-
-
+    logger.info(f"[ws/agent-assist/call/{role}] audio stream ready session={session_id} mock={mock_mode}")
     try:
         while True:
             # Unified receive() — TEXT metadata + BINARY PCM in one call
@@ -262,6 +282,12 @@ async def funasr_endpoint(websocket: WebSocket, role: str):
     except Exception as e:
         logger.exception(f"[ws/funasr/{role}] error: {e}")
     finally:
+        if tenant_id and call_id:
+            paired = _call_connections.get((tenant_id, call_id))
+            if paired is not None:
+                paired.pop(role, None)
+                if not paired:
+                    _call_connections.pop((tenant_id, call_id), None)
         if recog is not None:
             try:
                 recog.stop()

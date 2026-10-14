@@ -85,6 +85,7 @@ class Settings(BaseSettings):
     funasr_customer_ws_url: str = "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
     funasr_api_key: str = ""
     funasr_model: str = "paraformer-realtime-v1"  # dashscope 平台可用（probe 验证）
+    agent_assist_api_key: str = ""
 
     # ===== 百炼 RAG/LLM =====
     dashscope_api_key: str = ""

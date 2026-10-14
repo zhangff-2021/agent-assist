@@ -213,8 +213,12 @@ py -m pytest tests/integration -v
 - `POST /api/v1/knowledge/bailian/sync` - 手动触发百炼知识库同步
 
 ### WebSocket
-- `WS /ws/funasr/agent?session_id=...` - 坐席音频流接入
-- `WS /ws/funasr/customer?session_id=...` - 客户音频流接入
+生产音频接入使用鉴权端点：`WSS /ws/agent-assist/call/{role}`，其中 `role` 为 `agent` 或 `customer`。
+连接建立后第一条消息必须是 `type=auth` 的 JSON，包含 `token` 和
+`tenant_id`、`call_id`、`seatNumber`、`session_id`、`channelNumber`；通过后服务端返回
+`{"type":"auth_ok","tenant":{"tenant_id":"..."}}`，失败返回 `type=error` 后关闭连接。
+同一通电话使用相同的 `(tenant_id, call_id)`，两条连接使用各自独立的 `session_id`。
+服务端可通过 `AGENT_ASSIST_API_KEY` 配置 API Key；配置后会严格校验 auth token。
 - `WS /ws/assistant?session_id=...` - AI 事件推送（前端订阅）
 - `WS /ws/transcript/agent` - 文本直推（agent 通道，绕过 ASR）
 - `WS /ws/transcript/customer` - 文本直推（customer 通道，绕过 ASR）
