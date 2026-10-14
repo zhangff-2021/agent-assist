@@ -88,6 +88,9 @@ class RecommendationService:
         query: str,
         seq: int,
         role: str = "CUSTOMER",
+        tenant_id: str = "",
+        seat_number: str = "",
+        call_id: str = "",
     ) -> RecommendationOutcome:
         """
         同步决策：返回 template 即出 / 异步 RAG 任务 id
@@ -109,6 +112,9 @@ class RecommendationService:
             "query": query,
             "seq": seq,
             "role": role,
+            "tenant_id": tenant_id,
+            "seatNumber": seat_number,
+            "call_id": call_id,
         }
         if entry is not None:
             if entry[0] == query.strip() and time.monotonic() - entry[1] <= 8:

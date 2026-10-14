@@ -16,9 +16,10 @@ from fastapi import APIRouter, FastAPI, WebSocket, WebSocketDisconnect
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["websocket"])
 
-# 活跃的 assistant WS 连接（按 session_id 索引）
-_assistant_connections: Dict[str, Set[WebSocket]] = {}
+# 活跃的 assistant WS 连接（按 tenant_id + seatNumber 索引）
+_assistant_connections: Dict[Tuple[str, str], Set[WebSocket]] = {}
 _call_connections: Dict[Tuple[str, str], Dict[str, str]] = {}
+_session_routes: Dict[str, Tuple[str, str, str]] = {}
 
 # ===== Greeting 过滤器：跳过无意义的 RAG =====
 _GREETING_PHRASES: set = {
@@ -98,10 +99,17 @@ async def _authenticate_call(websocket: WebSocket) -> Tuple[bool, str, Dict[str,
     from app.core.config import settings
     expected = settings.agent_assist_api_key.strip()
     if expected and message["token"] != expected:
+        logger.warning("[ws/auth] rejected tenant=%s call=%s session=%s reason=invalid_token",
+                       metadata.get("tenant_id"), metadata.get("call_id"), metadata.get("session_id"))
         await _send_auth_error(websocket, 2005, "invalid token")
         return False, "invalid_token", {}
 
     auth_meta = {name: str(metadata[name]).strip() for name in required}
+    token_value = str(message["token"])
+    masked_token = token_value[:6] + "..." + token_value[-4:] if len(token_value) > 10 else "***"
+    logger.info("[ws/auth] success payload=%s", json.dumps({
+        "type": message["type"], "token": masked_token, "metadata": auth_meta
+    }, ensure_ascii=False))
     await websocket.send_json({
         "type": "auth_ok",
         "tenant": {"tenant_id": auth_meta["tenant_id"]},
@@ -143,11 +151,19 @@ async def _funasr_endpoint(websocket: WebSocket, role: str):
     call_id = auth_meta["call_id"]
     session_id = auth_meta["session_id"]
     key = (tenant_id, call_id)
-    existing = _call_connections.get(key, {}).get(role)
+    existing_entry = _call_connections.get(key, {})
+    existing_seat = existing_entry.get("seat_number")
+    if existing_seat and existing_seat != auth_meta["seatNumber"]:
+        await _send_auth_error(websocket, 4005, "seatNumber mismatch for call")
+        return
+    existing = existing_entry.get(role)
     if existing and existing != session_id:
         await _send_auth_error(websocket, 2006, f"role already connected: {role}")
         return
-    _call_connections.setdefault(key, {})[role] = session_id
+    call_entry = _call_connections.setdefault(key, {})
+    call_entry["seat_number"] = auth_meta["seatNumber"]
+    call_entry[role] = session_id
+    _session_routes[session_id] = (tenant_id, auth_meta["seatNumber"], call_id)
     logger.info("[ws/agent-assist/call/%s] authenticated tenant=%s call=%s session=%s paired=%s",
                 role, tenant_id, call_id, session_id, sorted(_call_connections[key]))
     mock_mode = False  # DEBUG: always use real ASR
@@ -288,6 +304,7 @@ async def _funasr_endpoint(websocket: WebSocket, role: str):
                 paired.pop(role, None)
                 if not paired:
                     _call_connections.pop((tenant_id, call_id), None)
+            _session_routes.pop(session_id, None)
         if recog is not None:
             try:
                 recog.stop()
@@ -348,6 +365,8 @@ async def transcript_endpoint(websocket: WebSocket, role: str):
     is_final=true 时触发 RecommendationService，并把结果广播给 /ws/assistant
     """
     await websocket.accept()
+    route_tenant = websocket.query_params.get("tenant_id", "").strip()
+    route_seat = websocket.query_params.get("seatNumber", "").strip()
     logger.info(f"[ws/transcript/{role}] connected")
     seq_counter = 0
     try:
@@ -359,6 +378,8 @@ async def transcript_endpoint(websocket: WebSocket, role: str):
                 await websocket.send_json({"error": "invalid json"})
                 continue
             session_id = msg.get("session_id") or "unknown"
+            if route_tenant and route_seat:
+                _session_routes.setdefault(session_id, (route_tenant, route_seat, msg.get("call_id", session_id)))
             text = msg.get("text", "")
             is_final = bool(msg.get("is_final", False))
             seq = int(msg.get("seq", seq_counter + 1))
@@ -391,23 +412,82 @@ async def transcript_endpoint(websocket: WebSocket, role: str):
 async def assistant_endpoint(websocket: WebSocket):
     """AI 事件推送端点（前端订阅）"""
     await websocket.accept()
-    session_id = websocket.query_params.get("session_id", "unknown")
-    logger.info(f"[ws/assistant] connected, session={session_id}")
-    if session_id not in _assistant_connections:
-        _assistant_connections[session_id] = set()
-    _assistant_connections[session_id].add(websocket)
+    try:
+        raw = await asyncio.wait_for(websocket.receive_text(), timeout=10.0)
+        auth = json.loads(raw)
+    except asyncio.TimeoutError:
+        await _send_auth_error(websocket, 2001, "assistant auth timeout")
+        return
+    except (json.JSONDecodeError, TypeError):
+        await _send_auth_error(websocket, 2002, "first message must be valid JSON auth")
+        return
+    except WebSocketDisconnect:
+        return
+
+    if not isinstance(auth, dict) or auth.get("type") != "auth":
+        await _send_auth_error(websocket, 2003, "first message must be type=auth JSON")
+        return
+
+    tenant_id = str(auth.get("tenant_id", "")).strip()
+    seat_number = str(auth.get("seat_number", "")).strip()
+    token = str(auth.get("token", "")).strip()
+    password = str(auth.get("password", "")).strip()
+    from app.core.config import settings
+    expected_token = settings.agent_assist_api_key.strip()
+    expected_password = settings.agent_assist_password.strip()
+
+    def mask(value: str) -> str:
+        return value[:6] + "..." + value[-4:] if len(value) > 10 else ("<empty>" if not value else "***")
+
+    logger.info(
+        "[ws/assistant] auth attempt tenant=%s seat_number=%s token=%s password_present=%s password_configured=%s token_configured=%s expected_token=%s",
+        tenant_id or "<empty>",
+        seat_number or "<empty>",
+        mask(token),
+        bool(password),
+        bool(expected_password),
+        bool(expected_token),
+        mask(expected_token),
+    )
+
+    reject_reason = None
+    if not tenant_id or not seat_number or not token or not password:
+        reject_reason = "missing tenant_id/seat_number/token/password"
+    elif not expected_token:
+        reject_reason = "server_token_not_configured"
+    elif token != expected_token:
+        reject_reason = "invalid_token"
+    elif expected_password and password != expected_password:
+        reject_reason = "invalid_password"
+
+    if reject_reason:
+        logger.warning(
+            "[ws/assistant] auth rejected tenant=%s seat_number=%s reason=%s received_token=%s expected_token=%s",
+            tenant_id or "<empty>",
+            seat_number or "<empty>",
+            reject_reason,
+            mask(token),
+            mask(expected_token),
+        )
+        await _send_auth_error(websocket, 2000, "invalid assistant credentials")
+        return
+    route_key = (tenant_id, seat_number)
+    _assistant_connections.setdefault(route_key, set()).add(websocket)
+    logger.info("[ws/assistant] auth success tenant=%s seat_number=%s", tenant_id, seat_number)
+    await websocket.send_json({"type": "auth_ok", "tenant": {"tenant_id": tenant_id}})
     try:
         while True:
             data = await websocket.receive_text()
             if data == "ping":
                 await websocket.send_text("pong")
     except WebSocketDisconnect:
-        logger.info(f"[ws/assistant] disconnected, session={session_id}")
+        logger.info("[ws/assistant] disconnected tenant=%s seatNumber=%s", tenant_id, seat_number)
     finally:
-        if session_id in _assistant_connections:
-            _assistant_connections[session_id].discard(websocket)
-            if not _assistant_connections[session_id]:
-                del _assistant_connections[session_id]
+        connections = _assistant_connections.get(route_key)
+        if connections is not None:
+            connections.discard(websocket)
+            if not connections:
+                del _assistant_connections[route_key]
 
 
 # ============================================================
@@ -419,7 +499,8 @@ async def _broadcast_asr_update(
     session_id: str, role: str, text: str, is_final: bool, seq: Optional[int] = None
 ) -> None:
     """向指定 session 的所有 assistant 订阅者广播 ASR_TEXT_UPDATE/FINAL"""
-    if session_id not in _assistant_connections:
+    connections = _connections_for_session(session_id)
+    if not connections:
         return
     event_type = "ASR_TEXT_FINAL" if is_final else "ASR_TEXT_UPDATE"
     event = {
@@ -433,11 +514,11 @@ async def _broadcast_asr_update(
             "is_final": is_final,
         },
     }
-    for ws in list(_assistant_connections[session_id]):
+    for ws in list(connections):
         try:
             await ws.send_json(event)
         except Exception:
-            _assistant_connections[session_id].discard(ws)
+            connections.discard(ws)
 
 
 async def _handle_final_transcript(
@@ -464,8 +545,11 @@ async def _handle_final_transcript(
         return
 
     try:
+        route = _session_routes.get(session_id)
+        tenant_id, seat_number, call_id = route if route else ("", "", "")
         outcome = await recommender.recommend(
-            session_id=session_id, query=text, seq=seq, role=role
+            session_id=session_id, query=text, seq=seq, role=role,
+            tenant_id=tenant_id, seat_number=seat_number, call_id=call_id,
         )
     except Exception as e:
         logger.exception(f"[transcript] recommend failed: {e}")
@@ -564,10 +648,18 @@ async def _broadcast_recommendation_partial(
 
 async def _broadcast_event(session_id: str, event: dict) -> None:
     """推任意事件给 assistant WS 订阅者"""
-    if session_id not in _assistant_connections:
+    connections = _connections_for_session(session_id)
+    if not connections:
         return
-    for ws in list(_assistant_connections[session_id]):
+    for ws in list(connections):
         try:
             await ws.send_json(event)
         except Exception:
-            _assistant_connections[session_id].discard(ws)
+            connections.discard(ws)
+
+
+def _connections_for_session(session_id: str) -> Set[WebSocket]:
+    route = _session_routes.get(session_id)
+    if route is None:
+        return set()
+    return _assistant_connections.get((route[0], route[1]), set())

@@ -218,10 +218,16 @@ py -m pytest tests/integration -v
 `tenant_id`、`call_id`、`seatNumber`、`session_id`、`channelNumber`；通过后服务端返回
 `{"type":"auth_ok","tenant":{"tenant_id":"..."}}`，失败返回 `type=error` 后关闭连接。
 同一通电话使用相同的 `(tenant_id, call_id)`，两条连接使用各自独立的 `session_id`。
-服务端可通过 `AGENT_ASSIST_API_KEY` 配置 API Key；配置后会严格校验 auth token。
-- `WS /ws/assistant?session_id=...` - AI 事件推送（前端订阅）
+assistant 连接建立后首帧必须发送 JSON：`type=auth`、`token`、`tenant_id`、
+`seat_number`、`password`。服务端通过 `AGENT_ASSIST_API_KEY` 严格校验 token；
+配置可选的 `AGENT_ASSIST_PASSWORD` 后也会校验 password，否则 password 仅要求非空。
+- `WS /ws/assistant` - AI 事件推送（前端订阅，连接后首帧认证）
 - `WS /ws/transcript/agent` - 文本直推（agent 通道，绕过 ASR）
 - `WS /ws/transcript/customer` - 文本直推（customer 通道，绕过 ASR）
+
+assistant 订阅按 `(tenant_id, seat_number)` 绑定，连接地址为 `WSS /ws/assistant`，
+凭据通过连接后的首条认证 JSON 发送，不放在 URL 查询参数中。音频连接的
+`session_id` 会映射到所属坐席，因此同一坐席可用一条长连接接收多通电话的事件。
 
 ### 服务层
 - `FunASRDualChannel` - 双通道 FunASR 客户端

@@ -155,7 +155,10 @@
 </div>
 
 <div class="session-bar">
-  <input type="text" id="sessionIdInput" placeholder="会话 ID（留空自动生成）" value="">
+  <input type="password" id="tokenInput" placeholder="API Token" value="">
+  <input type="text" id="tenantIdInput" placeholder="租户 ID" value="1">
+  <input type="text" id="seatNumberInput" placeholder="坐席分机号" value="2_1000">
+  <input type="password" id="assistantPasswordInput" placeholder="连接密码" value="xxxxx">
   <button class="primary" id="connectBtn" onclick="connect()">连接</button>
   <button class="secondary" id="disconnectBtn" onclick="disconnect()" disabled>断开</button>
   <button class="secondary" onclick="clearAll()">清空</button>
@@ -205,6 +208,9 @@ let wsTranscript = null;
 let sessionId = '';
 let seqCounter = 0;
 let lastConnectedAt = null;
+let tenantId = '';
+let seatNumber = '';
+let token = '';
 
 // Generate session ID
 function genSessionId() {
@@ -213,30 +219,51 @@ function genSessionId() {
 
 // Connect
 function connect() {
-  sessionId = document.getElementById('sessionIdInput').value.trim() || genSessionId();
-  document.getElementById('sessionIdInput').value = sessionId;
+  token = document.getElementById('tokenInput').value.trim();
+  tenantId = document.getElementById('tenantIdInput').value.trim();
+  seatNumber = document.getElementById('seatNumberInput').value.trim();
+  const assistantPassword = document.getElementById('assistantPasswordInput').value;
+  if (!token || !tenantId || !seatNumber || !assistantPassword) {
+    alert('请填写 Token、租户 ID、坐席分机号和连接密码');
+    return;
+  }
+  sessionId = genSessionId();
   document.getElementById('connectBtn').disabled = true;
   updateStatus('connecting', '连接中...');
 
   // Connect assistant WS (receives events)
   const urlBase = window.location.origin.replace('http', 'ws');
-  connectAssistant(urlBase, sessionId);
+  connectAssistant(urlBase);
 
-  // Connect transcript WS (sends/receives)
-  connectTranscript(urlBase, sessionId);
 }
 
-function connectAssistant(wsBase, sid) {
-  const url = `${wsBase}/ws/assistant?session_id=${sid}`;
+function connectAssistant(wsBase) {
+  const url = `${wsBase}/ws/assistant`;
   wsAssistant = new WebSocket(url);
   wsAssistant.onopen = () => {
+    wsAssistant.send(JSON.stringify({
+      type: 'auth',
+      token: token,
+      tenant_id: tenantId,
+      seat_number: seatNumber,
+      password: document.getElementById('assistantPasswordInput').value
+    }));
     lastConnectedAt = Date.now();
-    updateStatus('connected', '已连接');
-    addSystemMsg('已连接坐席辅助服务');
+    addSystemMsg('坐席辅助认证中...');
   };
   wsAssistant.onmessage = (e) => {
     try {
       const evt = JSON.parse(e.data);
+      if (evt.type === 'auth_ok') {
+        updateStatus('connected', '已连接');
+        addSystemMsg('已连接坐席辅助服务');
+        connectTranscript(wsBase, sessionId);
+        return;
+      }
+      if (evt.type === 'error') {
+        addSystemMsg(`坐席辅助认证失败：${evt.error?.message || '未知错误'}`);
+        return;
+      }
       handleEvent(evt);
       updateLatency();
     } catch(err) { console.error('WS parse error', err); }
@@ -252,7 +279,7 @@ function connectAssistant(wsBase, sid) {
 }
 
 function connectTranscript(wsBase, sid) {
-  const url = `${wsBase}/ws/transcript/customer?session_id=${sid}`;
+  const url = `${wsBase}/ws/transcript/customer?session_id=${encodeURIComponent(sid)}&tenant_id=${encodeURIComponent(tenantId)}&seatNumber=${encodeURIComponent(seatNumber)}`;
   wsTranscript = new WebSocket(url);
   wsTranscript.onopen = () => {
     addSystemMsg('已连接转写服务');
@@ -337,8 +364,9 @@ function addTranscriptMsg(role, text, isFinal) {
 
   // No existing partial: create new bubble
   const msgEl = document.createElement('div');
-  msgEl.className = `msg ${role === 'AGENT' ? 'agent' : 'customer'}`;
-  const roleLabel = role === 'AGENT' ? '坐席' : '客户';
+  const isAgent = String(role).toLowerCase() === 'agent';
+  msgEl.className = `msg ${isAgent ? 'agent' : 'customer'}`;
+  const roleLabel = isAgent ? '坐席' : '客户';
   msgEl.innerHTML = `
     <div class="msg-role">${roleLabel}</div>
     <div class="msg-bubble">${escapeHtml(text)}</div>
@@ -503,12 +531,6 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-// Auto-fill session from URL param
-const urlParams = new URLSearchParams(window.location.search);
-const sessionFromUrl = urlParams.get('session_id');
-if (sessionFromUrl) {
-  document.getElementById('sessionIdInput').value = sessionFromUrl;
-}
 </script>
 </body>
 </html>

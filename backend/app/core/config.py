@@ -86,6 +86,7 @@ class Settings(BaseSettings):
     funasr_api_key: str = ""
     funasr_model: str = "paraformer-realtime-v1"  # dashscope 平台可用（probe 验证）
     agent_assist_api_key: str = ""
+    agent_assist_password: str = ""
 
     # ===== 百炼 RAG/LLM =====
     dashscope_api_key: str = ""
